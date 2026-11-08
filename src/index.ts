@@ -7,6 +7,7 @@ export {
   CioRecommendationsProvider,
 } from './components/CioRecommendations';
 export { default as PodHeader } from './components/PodHeader';
+export { default as AgenticChips } from './components/AgenticChips';
 
 // Hooks
 export { useCioRecommendationContext } from './hooks/useCioRecommendationContext';
@@ -43,6 +44,7 @@ export type {
   CioRecommendationsLoadingProps,
 } from './components/CioRecommendations';
 export type { PodHeaderOverrides, PodHeaderProps } from './components/PodHeader';
+export type { AgenticChipsOverrides, AgenticChipsProps } from './components/AgenticChips';
 export type {
   UseRecommendationResultsProps,
   UseRecommendationResultsReturn,

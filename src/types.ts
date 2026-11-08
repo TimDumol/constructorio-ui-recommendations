@@ -62,10 +62,26 @@ export interface ApiPod extends Omit<Pod, 'displayName'> {
   display_name: string;
 }
 
+export interface AgenticChip {
+  id: string;
+  label: string;
+  itemIds: Array<string>;
+}
+
+export interface Agentic {
+  type: string;
+  title?: string;
+  message?: string;
+  chips: Array<AgenticChip>;
+  /** Chip items that are not in `results` */
+  results: Array<Item>;
+}
+
 export interface RecommendationsResponseModel extends Record<string, any> {
   results: Array<Item>;
   totalNumResults: number;
   pod: Pod;
+  agentic?: Agentic;
 }
 
 export interface RecommendationsData {
@@ -93,6 +109,7 @@ export interface RecommendationsContextValue {
   parameters?: RecommendationsParameters;
   itemFieldGetters: ItemFieldGetters;
   callbacks?: Callbacks;
+  agenticTypes?: Array<string>;
 }
 
 /**
@@ -126,6 +143,10 @@ export interface CioRecommendationsProviderProps {
   parameters?: RecommendationsParameters;
   itemFieldGetters?: Partial<ItemFieldGetters>;
   callbacks?: Callbacks;
+  /**
+   * Opt in to agentic content, such as `['intent_groups']`. Sent as `fmt_options[agentic_types]`.
+   */
+  agenticTypes?: Array<string>;
 }
 
 export interface SwatchItem {

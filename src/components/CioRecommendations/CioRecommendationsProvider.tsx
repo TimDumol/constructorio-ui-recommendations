@@ -18,6 +18,7 @@ export default function CioRecommendationsProvider(
     parameters,
     itemFieldGetters,
     callbacks,
+    agenticTypes,
   } = props;
 
   const [cioClientOptions, setCioClientOptions] = useState(customCioClientOptions);
@@ -33,8 +34,18 @@ export default function CioRecommendationsProvider(
       parameters,
       itemFieldGetters: { ...defaultGetters, ...itemFieldGetters },
       callbacks,
+      agenticTypes,
     }),
-    [cioClient, cioClientOptions, podId, podSubheader, parameters, itemFieldGetters, callbacks],
+    [
+      cioClient,
+      cioClientOptions,
+      podId,
+      podSubheader,
+      parameters,
+      itemFieldGetters,
+      callbacks,
+      agenticTypes,
+    ],
   );
 
   return (

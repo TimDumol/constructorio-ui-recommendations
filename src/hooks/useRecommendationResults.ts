@@ -74,8 +74,15 @@ async function fetchRecommendationResults(
   cioClient: ConstructorIOClient,
   podId: string,
   parameters?: RecommendationsParameters,
+  agenticTypes?: Array<string>,
 ) {
-  const response = await cioClient.recommendations.getRecommendations(podId, parameters);
+  const params = agenticTypes?.length
+    ? {
+        ...parameters,
+        fmtOptions: { ...parameters?.fmtOptions, agentic_types: agenticTypes },
+      }
+    : parameters;
+  const response = await cioClient.recommendations.getRecommendations(podId, params);
 
   return response;
 }
@@ -100,7 +107,9 @@ export default function useRecommendationResults(
 ): UseRecommendationResultsReturn {
   const { initialRecommendationResponse } = props;
   const context = useCioRecommendationContext();
-  const { cioClient, podId, parameters, itemFieldGetters } = context;
+  const { cioClient, podId, parameters, itemFieldGetters, agenticTypes } = context;
+  // Keyed by value so an inline array does not refetch on every render
+  const agenticKey = agenticTypes?.join(',') ?? '';
 
   // Throw error when cioClient is not provided in client environment
   if (!cioClient && typeof window !== 'undefined') {
@@ -121,7 +130,12 @@ export default function useRecommendationResults(
     if (!cioClient) return;
     setStatus(RequestStatus.FETCHING);
 
-    fetchRecommendationResults(cioClient, podId, parameters)
+    fetchRecommendationResults(
+      cioClient,
+      podId,
+      parameters,
+      agenticKey ? agenticKey.split(',') : [],
+    )
       .then((response) => {
         setRecommendationResults(transformRecommendationResponse(response, { itemFieldGetters }));
         setStatus(RequestStatus.SUCCESS);
@@ -132,7 +146,7 @@ export default function useRecommendationResults(
         setStatus(RequestStatus.ERROR);
         setMessage(error.message);
       });
-  }, [cioClient, podId, parameters, itemFieldGetters]);
+  }, [cioClient, podId, parameters, itemFieldGetters, agenticKey]);
 
   useEffect(fetchResult, [fetchResult]);
 

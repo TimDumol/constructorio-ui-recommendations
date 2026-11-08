@@ -9,6 +9,8 @@ import {
   ApiPod,
   ApiRecommendationsResponse,
   ItemFieldGetters,
+  Agentic,
+  AgenticChip,
 } from '../types';
 
 export function transformPodData(podData: ApiPod): Pod {
@@ -108,6 +110,41 @@ export function transformResultItem(
   };
 }
 
+const isString = (value: unknown): value is string => typeof value === 'string';
+
+function transformAgenticChip(choice: any): AgenticChip | null {
+  if (!isString(choice?.id) || !isString(choice?.label) || !Array.isArray(choice?.item_ids)) {
+    return null;
+  }
+
+  return { id: choice.id, label: choice.label, itemIds: choice.item_ids.filter(isString) };
+}
+
+export function transformAgentic(
+  agentic: any,
+  options: { itemFieldGetters?: Partial<ItemFieldGetters> } = {},
+): Agentic | undefined {
+  if (!agentic || !isString(agentic.type)) return undefined;
+
+  const choices = agentic.follow_up_refinement?.choices;
+  const chips = (Array.isArray(choices) ? choices : [])
+    .map(transformAgenticChip)
+    .filter((chip): chip is AgenticChip => chip !== null);
+  if (!chips.length) return undefined;
+
+  const results = (Array.isArray(agentic.results) ? agentic.results : [])
+    .filter((result: any) => result?.data && isString(result.data.id))
+    .map((result: ApiItem) => transformResultItem(result, options));
+
+  return {
+    type: agentic.type,
+    title: isString(agentic.title) ? agentic.title : undefined,
+    message: isString(agentic.message) ? agentic.message : undefined,
+    chips,
+    results,
+  };
+}
+
 export function transformRecommendationResponse(
   res: ApiRecommendationsResponse,
   options?: { itemFieldGetters: Partial<ItemFieldGetters> },
@@ -125,6 +162,7 @@ export function transformRecommendationResponse(
       ),
       totalNumResults: response.total_num_results,
       pod: response.pod && transformPodData(response.pod),
+      agentic: transformAgentic(response.agentic, options),
     },
     rawApiResponse: res,
   } as RecommendationsData; // Type override due to partials in client-js
