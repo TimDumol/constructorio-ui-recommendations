@@ -1,0 +1,456 @@
+{
+ "request": {
+  "feature_variants": {},
+  "features": {},
+  "fmt_options": {
+   "agentic_types": [
+    "intent_groups"
+   ]
+  },
+  "item_id": "birkenstock-arizona",
+  "page_id": "pdp_page",
+  "pod_overrides": {
+   "pdp_also_viewed": {
+    "filters": {
+     "collection": [
+      "trending",
+      "core"
+     ]
+    },
+    "num_results": "3"
+   },
+   "pdp_alternatives": {
+    "filters": {
+     "category": "sandals"
+    },
+    "num_results": "3"
+   },
+   "pdp_complete_the_look": {
+    "filters": {
+     "category": "apparel"
+    },
+    "num_results": "4"
+   },
+   "pdp_recently_viewed": {
+    "num_results": "2"
+   },
+   "pdp_trending": {
+    "filters": {
+     "collection": "trending"
+    },
+    "num_results": "4"
+   }
+  },
+  "section": "qOLelUPlRPWZpxESJXfk"
+ },
+ "response": {
+  "display_name": "pdp_page",
+  "page_id": "pdp_page",
+  "page_type": "pdp",
+  "pods": [
+   {
+    "pod_id": "pdp_trending",
+    "request": {
+     "feature_variants": {},
+     "features": {},
+     "filters": {
+      "collection": [
+       "trending"
+      ]
+     },
+     "fmt_options": {
+      "agentic_types": [
+       "intent_groups"
+      ]
+     },
+     "item_id": "birkenstock-arizona",
+     "num_results": 4,
+     "pod_id": "pdp_trending",
+     "section": "qOLelUPlRPWZpxESJXfk"
+    },
+    "response": {
+     "pod": {
+      "channels": [
+       "site"
+      ],
+      "display_name": "Trending",
+      "id": "pdp_trending"
+     },
+     "results": [
+      {
+       "data": {
+        "category": "apparel",
+        "collection": "trending",
+        "id": "it-101"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "Service operation."
+      },
+      {
+       "data": {
+        "category": "apparel",
+        "collection": "trending",
+        "id": "it-102"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "Red."
+      },
+      {
+       "data": {
+        "category": "apparel",
+        "collection": "trending",
+        "id": "it-105"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "Wrong middle."
+      },
+      {
+       "data": {
+        "category": "sandals",
+        "collection": "trending",
+        "id": "birkenstock-arizona-eva"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "Detail mean president specific."
+      }
+     ],
+     "total_num_results": 4
+    },
+    "result_id": "6da062cf-51d2-4cba-972d-41db59bddf07"
+   },
+   {
+    "pod_id": "pdp_complete_the_look",
+    "request": {
+     "feature_variants": {},
+     "features": {},
+     "filters": {
+      "category": [
+       "apparel"
+      ]
+     },
+     "fmt_options": {
+      "agentic_types": [
+       "intent_groups"
+      ]
+     },
+     "item_id": "birkenstock-arizona",
+     "num_results": 4,
+     "pod_id": "pdp_complete_the_look",
+     "section": "qOLelUPlRPWZpxESJXfk"
+    },
+    "response": {
+     "pod": {
+      "channels": [
+       "site"
+      ],
+      "display_name": "Complete The Look",
+      "id": "pdp_complete_the_look"
+     },
+     "results": [
+      {
+       "data": {
+        "category": "apparel",
+        "collection": "core",
+        "id": "it-103"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "Build early head."
+      },
+      {
+       "data": {
+        "category": "apparel",
+        "collection": "core",
+        "id": "it-107"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "Training traditional such."
+      },
+      {
+       "data": {
+        "category": "apparel",
+        "collection": "core",
+        "id": "it-108"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "End magazine."
+      }
+     ],
+     "total_num_results": 3
+    },
+    "result_id": "1b6cacdb-2562-451f-b039-209bf88f2ca6"
+   },
+   {
+    "pod_id": "pdp_alternatives",
+    "request": {
+     "feature_variants": {},
+     "features": {},
+     "filters": {
+      "category": [
+       "sandals"
+      ]
+     },
+     "fmt_options": {
+      "agentic_types": [
+       "intent_groups"
+      ]
+     },
+     "item_id": "birkenstock-arizona",
+     "num_results": 3,
+     "pod_id": "pdp_alternatives",
+     "section": "qOLelUPlRPWZpxESJXfk"
+    },
+    "response": {
+     "agentic": {
+      "chips": [
+       {
+        "id": "c_a1d0f2",
+        "item_ids": [
+         "drmartens-blaire-hydro",
+         "ags-eleftheria"
+        ],
+        "label": "Dressier"
+       },
+       {
+        "id": "c_e04c3b",
+        "item_ids": [
+         "keen-newport-h2",
+         "teva-hurricane-xlt2",
+         "ecco-yucatan"
+        ],
+        "label": "More grip"
+       }
+      ],
+      "results": [
+       {
+        "data": {
+         "category": "sandals",
+         "collection": "core",
+         "id": "ags-eleftheria"
+        },
+        "is_slotted": false,
+        "labels": {},
+        "matched_terms": [],
+        "strategy": {
+         "id": "bestsellers"
+        },
+        "value": "Remain no."
+       },
+       {
+        "data": {
+         "category": "sandals",
+         "collection": "core",
+         "id": "ecco-yucatan"
+        },
+        "is_slotted": false,
+        "labels": {},
+        "matched_terms": [],
+        "strategy": {
+         "id": "bestsellers"
+        },
+        "value": "Reality hotel stuff."
+       }
+      ],
+      "text": "Same easy slip-on, different strengths.",
+      "title": "Other ways to go",
+      "type": "intent_groups"
+     },
+     "pod": {
+      "channels": [
+       "site"
+      ],
+      "display_name": "Alternatives",
+      "id": "pdp_alternatives"
+     },
+     "results": [
+      {
+       "data": {
+        "category": "sandals",
+        "collection": "core",
+        "id": "teva-hurricane-xlt2"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "There performance."
+      },
+      {
+       "data": {
+        "category": "sandals",
+        "collection": "core",
+        "id": "keen-newport-h2"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "Certainly we."
+      },
+      {
+       "data": {
+        "category": "sandals",
+        "collection": "core",
+        "id": "drmartens-blaire-hydro"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "Read trial."
+      }
+     ],
+     "total_num_results": 3
+    },
+    "result_id": "24c0943d-34a6-4e84-be94-f4aa1aa26ee4"
+   },
+   {
+    "pod_id": "pdp_recently_viewed",
+    "request": {
+     "feature_variants": {},
+     "features": {},
+     "fmt_options": {
+      "agentic_types": [
+       "intent_groups"
+      ]
+     },
+     "item_id": "birkenstock-arizona",
+     "num_results": 2,
+     "pod_id": "pdp_recently_viewed",
+     "section": "qOLelUPlRPWZpxESJXfk"
+    },
+    "response": {
+     "pod": {
+      "channels": [
+       "site"
+      ],
+      "display_name": "Recently Viewed",
+      "id": "pdp_recently_viewed"
+     },
+     "results": [
+      {
+       "data": {
+        "category": "sandals",
+        "collection": "core",
+        "id": "chaco-z1-classic"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "recently_viewed_items"
+       },
+       "value": "Former nor class material."
+      },
+      {
+       "data": {
+        "category": "apparel",
+        "collection": "core",
+        "id": "it-104"
+       },
+       "is_slotted": false,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "recently_viewed_items"
+       },
+       "value": "Indicate."
+      }
+     ],
+     "total_num_results": 2
+    },
+    "result_id": "74fac409-495e-4cc6-a447-5c09f648aba0"
+   },
+   {
+    "pod_id": "pdp_also_viewed",
+    "request": {
+     "feature_variants": {},
+     "features": {},
+     "filters": {
+      "collection": [
+       "trending",
+       "core"
+      ]
+     },
+     "fmt_options": {
+      "agentic_types": [
+       "intent_groups"
+      ]
+     },
+     "item_id": "birkenstock-arizona",
+     "num_results": 3,
+     "pod_id": "pdp_also_viewed",
+     "section": "qOLelUPlRPWZpxESJXfk"
+    },
+    "response": {
+     "pod": {
+      "channels": [
+       "site"
+      ],
+      "display_name": "Also Viewed",
+      "id": "pdp_also_viewed"
+     },
+     "results": [
+      {
+       "data": {
+        "category": "apparel",
+        "collection": "core",
+        "id": "it-106"
+       },
+       "is_slotted": true,
+       "labels": {},
+       "matched_terms": [],
+       "strategy": {
+        "id": "bestsellers"
+       },
+       "value": "Detail."
+      }
+     ],
+     "total_num_results": 1
+    },
+    "result_id": "88fc813d-e87f-41c8-a6de-63353107bf10"
+   }
+  ]
+ },
+ "result_id": "295f8a9c-2153-4b2e-8fee-caca6a30ef60"
+}
