@@ -90,8 +90,43 @@ export interface AgenticIntentGroups extends AgenticBase {
   itemNotes: Record<string, string>;
 }
 
+/** One compared item. `role` is `pick`, `step_up` or `cheaper` (open string) */
+export interface AgenticCompareItem {
+  itemId: string;
+  role?: string;
+}
+
+/** A criterion the shopper can rank the compared items by; a CTA like a chip */
+export interface AgenticCriterion {
+  id: string;
+  label: string;
+  /** Replaces `agentic.text` while the criterion is selected */
+  text?: string;
+  /** Compared item ids, best first on this criterion */
+  itemIds: Array<string>;
+}
+
+/** One line of a compared item's notes. `kind` is `+`, `-` or `=` */
+export interface AgenticCompareNote {
+  kind: string;
+  text: string;
+  criterion?: string;
+}
+
+/** u3 spike: `agentic.type` `compare`, a later type the RFC names but doesn't define */
+export interface AgenticCompare extends AgenticBase {
+  type: 'compare';
+  /** Compared items in the block's own order; every id resolves */
+  items: Array<AgenticCompareItem>;
+  criteria: Array<AgenticCriterion>;
+  /** The criterion selected on first render, from the shopper's item views */
+  defaultCriterionId?: string;
+  /** Several notes per item, in content order */
+  notes: Record<string, Array<AgenticCompareNote>>;
+}
+
 /** The `agentic` block, narrowed to a type this library renders */
-export type Agentic = AgenticIntentGroups;
+export type Agentic = AgenticIntentGroups | AgenticCompare;
 
 /** An event the library emits for the pod's `agentic` module */
 export type AgenticTrackingMode = 'beacon' | 'client';

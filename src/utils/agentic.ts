@@ -2,6 +2,9 @@ import { RENDERED_AGENTIC_TYPES } from '../constants';
 import {
   Agentic,
   AgenticChip,
+  AgenticCompare,
+  AgenticCriterion,
+  AgenticIntentGroups,
   Item,
   RecommendationPageParameters,
   RecommendationPagePodOverride,
@@ -59,7 +62,7 @@ export function isSponsored(item: Item): boolean {
  */
 export function getChipItems(
   results: Array<Item>,
-  agentic: Agentic | undefined,
+  agentic: AgenticIntentGroups | undefined,
   chip: AgenticChip | undefined,
 ): Array<Item> {
   if (!agentic || !chip) return results;
@@ -83,11 +86,31 @@ export function getChipItems(
 
 /** Shows each item's note as the card's description, wherever the item is shown */
 export function applyItemNotes(items: Array<Item>, agentic: Agentic | undefined): Array<Item> {
-  if (!agentic) return items;
+  if (!agentic || agentic.type !== 'intent_groups') return items;
 
   return items.map((item) => {
     const note = agentic.itemNotes[item.id];
 
     return note ? { ...item, description: note, agenticNote: note } : item;
   });
+}
+
+/**
+ * u3: the tiles a compare block shows, in the block's order or the selected criterion's, from
+ * `results` then `agentic.results`. Every tile carrying an id shows. Sponsored tiles in `results`
+ * are not kept: the compare layout replaces the carousel, so Open question 8 has no position to
+ * keep them in.
+ */
+export function getCompareItems(
+  results: Array<Item>,
+  agentic: AgenticCompare,
+  criterion: AgenticCriterion | undefined,
+): Array<Item> {
+  const tilesById = new Map<string, Array<Item>>();
+  [...results, ...agentic.results].forEach((item) => {
+    tilesById.set(item.id, [...(tilesById.get(item.id) ?? []), item]);
+  });
+  const ids = criterion ? criterion.itemIds : agentic.items.map(({ itemId }) => itemId);
+
+  return ids.flatMap((id) => tilesById.get(id) ?? []);
 }

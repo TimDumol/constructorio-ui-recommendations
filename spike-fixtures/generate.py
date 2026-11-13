@@ -197,6 +197,82 @@ def build():
     }
 
     out['error_400_misspelled_opt_in.json'] = {'message': 'fmt_options.agentic_type: Extra inputs are not permitted'}
+    out.update(compare_fixtures())
+    return out
+
+
+# u3: the headphones compare use case, as the server spike (spike/agentic-rfc-u3) serves it
+HP = {
+    'sony-wh-1000xm5': ('WH-1000XM5', 399.99), 'bose-qc-ultra': ('QuietComfort Ultra', 429.00),
+    'sennheiser-momentum-4': ('Momentum 4 Wireless', 379.95), 'apple-airpods-max': ('AirPods Max', 549.00),
+    'sony-wh-1000xm4': ('WH-1000XM4', 279.99), 'soundcore-space-one': ('Space One', 99.99),
+}
+XM5, BOSE, M4, APM, XM4, ONE = HP
+
+
+def hp_item(item_id):
+    name, price = HP[item_id]
+    return {'matched_terms': [], 'data': {'id': item_id, 'url': SITE.format(item_id),
+            'image_url': IMG.format(item_id), 'price': price},
+            'value': name, 'is_slotted': False, 'labels': {}, 'strategy': {'id': 'bestsellers'}}
+
+
+def compare_block(default_criterion_id=None):
+    def n(item, kind, text, criterion=None):
+        return {'item_id': item, 'kind': kind, 'text': text, **({'criterion': criterion} if criterion else {})}
+    block = {
+        'type': 'compare',
+        'title': 'Worth a look before you buy',
+        'text': 'What each one does better than the Space Q45.',
+        'items': [{'item_id': XM5, 'role': 'pick'}, {'item_id': BOSE, 'role': 'step_up'}, {'item_id': M4},
+                  {'item_id': APM}, {'item_id': XM4}, {'item_id': ONE, 'role': 'cheaper'}],
+        'criteria': [
+            {'id': 'cr_noise', 'label': 'Noise cancelling', 'text': 'Ranked by noise cancelling.',
+             'item_ids': [BOSE, XM5, M4, XM4, ONE]},
+            {'id': 'cr_sound', 'label': 'Sound', 'text': 'Ranked by sound quality.',
+             'item_ids': [M4, APM, XM5, BOSE, XM4]},
+            {'id': 'cr_calls', 'label': 'Call quality', 'text': 'Ranked by call quality.',
+             'item_ids': [XM5, BOSE, M4, APM]},
+            {'id': 'cr_battery', 'label': 'Battery', 'text': 'Ranked by battery life.',
+             'item_ids': [M4, ONE, XM5, XM4, BOSE]},
+        ],
+        'item_notes': [
+            n(XM5, '+', 'Stronger noise cancelling, per reviews', 'cr_noise'),
+            n(XM5, '+', 'Clearest calls here, per 2,300 reviews', 'cr_calls'),
+            n(XM5, '+', '250 g, 45 g lighter'),
+            n(XM5, '-', '30 h battery vs 50 h', 'cr_battery'),
+            n(XM5, '=', 'Same LDAC hi-res support', 'cr_sound'),
+            n(BOSE, '+', 'Best noise cancelling on planes', 'cr_noise'),
+            n(BOSE, '+', 'Top comfort score in reviews'),
+            n(BOSE, '-', '24 h battery vs 50 h', 'cr_battery'),
+            n(BOSE, '-', 'No LDAC', 'cr_sound'),
+            n(M4, '+', '60 h battery, longest here', 'cr_battery'),
+            n(M4, '+', 'Detailed, balanced sound, per reviews', 'cr_sound'),
+            n(M4, '+', 'Sidetone, so you hear your own voice', 'cr_calls'),
+            n(APM, '+', 'Spatial audio, instant iPhone switching', 'cr_sound'),
+            n(APM, '-', '385 g, 90 g heavier'),
+            n(XM4, '+', 'Folds flat into a smaller case'),
+            n(XM4, '=', 'Same LDAC support', 'cr_sound'),
+            n(ONE, '=', 'Same app and LDAC support', 'cr_sound'),
+            n(ONE, '-', '40 h battery vs 50 h', 'cr_battery'),
+        ],
+        'results': [hp_item(ONE)],
+    }
+    if default_criterion_id:
+        block['default_criterion_id'] = default_criterion_id
+    return block
+
+
+def compare_fixtures():
+    req = {'num_results': 5, 'item_id': 'soundcore-space-q45', 'pod_id': 'pdp_alternatives', 'filters': {},
+           'fmt_options': {'agentic_types': ['intent_groups', 'compare']}}
+    results = [hp_item(i) for i in [XM5, BOSE, M4, APM, XM4]]
+    out = {}
+    for shopper, criterion in [('new_visitor', None), ('jordan', 'cr_noise'), ('lena', 'cr_sound'),
+                               ('aisha', 'cr_calls')]:
+        out[f'pod_compare_{shopper}.json'] = pod_response(
+            results, compare_block(criterion), display_name='Similar items',
+            result_id=f'c0000000-0000-4000-8000-{shopper:0>12}'[:36], req=req)
     return out
 
 

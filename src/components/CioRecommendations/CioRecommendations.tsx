@@ -36,7 +36,8 @@ import {
 import useRecommendationEvents from '../../hooks/useRecommendationEvents';
 import useAgenticTracking, { AgenticTracker } from '../../hooks/useAgenticTracking';
 import AgenticChips, { AgenticChipsOverrides } from '../AgenticChips';
-import { applyItemNotes, getChipItems } from '../../utils/agentic';
+import AgenticCompare, { AgenticCompareOverrides } from '../AgenticCompare';
+import { applyItemNotes, getChipItems, getCompareItems } from '../../utils/agentic';
 
 export interface CioRecommendationsRenderProps extends RecommendationsContextValue {
   /** The tiles shown: `results`, or the selected chip's tiles */
@@ -53,6 +54,7 @@ export interface CioRecommendationsComponentOverrides
   carousel?: CarouselOverrides;
   podHeader?: PodHeaderOverrides;
   chips?: AgenticChipsOverrides;
+  compare?: AgenticCompareOverrides;
   loading?: CioRecommendationsLoadingOverrides;
   error?: CioRecommendationsErrorOverrides;
 }
@@ -78,7 +80,10 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
   const context = useCioRecommendationContext();
   const { podSubheader, cioClient, agenticTracking = 'beacon' } = context;
   const [containerElement, setContainerElement] = useState<HTMLDivElement | null>(null);
-  const [selected, setSelected] = useState<{ resultId: string; chipId: string } | null>(null);
+  // chipId null: the shopper cleared the selection (a compare block's default criterion included)
+  const [selected, setSelected] = useState<{ resultId: string; chipId: string | null } | null>(
+    null,
+  );
 
   const containerRef = useCallback((node: HTMLDivElement | null) => {
     setContainerElement(node);
@@ -90,13 +95,18 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
   const { pod: podData, results, agentic } = data.response;
   const { displayName } = podData;
 
-  // A new response starts with no chip selected
-  const selectedChip: AgenticChip | undefined =
-    selected?.resultId === resultId
-      ? agentic?.chips.find(({ id }) => id === selected.chipId)
-      : undefined;
+  const compare = agentic?.type === 'compare' ? agentic : undefined;
+  const intentGroups = agentic?.type === 'intent_groups' ? agentic : undefined;
+  // A chip or criterion: a compare block's criteria are CTAs that order its items
+  const ctas: Array<AgenticChip> = compare?.criteria ?? intentGroups?.chips ?? [];
+  // A new response starts with no chip selected, or with a compare block's default criterion
+  const selectedId =
+    selected?.resultId === resultId ? selected.chipId : (compare?.defaultCriterionId ?? null);
+  const selectedChip = ctas.find(({ id }) => id === selectedId);
   const selectedChipId = selectedChip?.id ?? null;
-  const items = applyItemNotes(getChipItems(results, agentic, selectedChip), agentic);
+  const itemsFor = (cta: AgenticChip | undefined) =>
+    compare ? getCompareItems(results, compare, cta) : getChipItems(results, intentGroups, cta);
+  const items = applyItemNotes(itemsFor(selectedChip), agentic);
 
   const { trackChipSelected } = useAgenticTracking({
     mode: agenticTracking,
@@ -104,20 +114,23 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
     container: containerElement,
     data,
     selectedChipId,
+    // compare replaces the carousel, so the first view lists what it shows, not `results`
+    firstRenderItems: compare ? itemsFor(selectedChip) : undefined,
+    ctaType: compare ? 'criterion' : 'chip',
   });
 
   const onChipClick = (chipId: string) => {
     if (chipId === selectedChipId) {
-      setSelected(null);
+      setSelected({ resultId, chipId: null });
 
       return;
     }
 
-    const chip = agentic?.chips.find(({ id }) => id === chipId);
+    const chip = ctas.find(({ id }) => id === chipId);
     if (!chip) return;
 
     setSelected({ resultId, chipId });
-    trackChipSelected(chipId, getChipItems(results, agentic, chip));
+    trackChipSelected(chipId, itemsFor(chip));
   };
 
   const dataAttributes = {
@@ -136,19 +149,29 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
           podSubheader={selectedChip?.text ?? agentic?.text ?? podSubheader}
           componentOverrides={componentOverrides?.podHeader}
         />
-        {agentic && (
+        {intentGroups && (
           <AgenticChips
-            chips={agentic.chips}
+            chips={intentGroups.chips}
             activeChipId={selectedChipId}
             onChipClick={onChipClick}
             componentOverrides={componentOverrides?.chips}
           />
         )}
-        <Carousel
-          key={selectedChipId ?? ''}
-          items={items}
-          componentOverrides={componentOverrides?.carousel}
-        />
+        {compare ? (
+          <AgenticCompare
+            agentic={compare}
+            items={items}
+            activeCriterionId={selectedChipId}
+            onCriterionClick={onChipClick}
+            componentOverrides={componentOverrides?.compare}
+          />
+        ) : (
+          <Carousel
+            key={selectedChipId ?? ''}
+            items={items}
+            componentOverrides={componentOverrides?.carousel}
+          />
+        )}
       </RenderPropsWrapper>
     </div>
   );
@@ -198,6 +221,7 @@ export default function CioRecommendations(props: CioRecommendationsProps) {
 
 CioRecommendations.PodHeader = PodHeader;
 CioRecommendations.AgenticChips = AgenticChips;
+CioRecommendations.AgenticCompare = AgenticCompare;
 CioRecommendations.Carousel = Carousel;
 CioRecommendations.ProductCard = ProductCard;
 CioRecommendations.Loading = CioRecommendationsLoading;

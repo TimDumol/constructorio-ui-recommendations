@@ -13,6 +13,10 @@ import {
   ItemFieldGetters,
   Agentic,
   AgenticChip,
+  AgenticCompare,
+  AgenticCompareItem,
+  AgenticCompareNote,
+  AgenticCriterion,
   RecommendationPageData,
 } from '../types';
 import { RENDERED_AGENTIC_TYPES } from '../constants';
@@ -142,6 +146,56 @@ function transformAgenticChip(chip: any, resolvableIds: Set<string>): AgenticChi
 }
 
 /**
+ * u3: reads a `compare` block. Unresolvable ids are dropped; fewer than two compared items, or no
+ * criterion ranking two of them, renders classic (the server's minimum, repeated client-side).
+ */
+function transformAgenticCompare(
+  agentic: any,
+  agenticResults: Array<Item>,
+  resolvableIds: Set<string>,
+): AgenticCompare | undefined {
+  const seen = new Set<string>();
+  const items: Array<AgenticCompareItem> = (Array.isArray(agentic.items) ? agentic.items : [])
+    .filter((it: any) => isString(it?.item_id) && resolvableIds.has(it.item_id))
+    .filter((it: any) => !seen.has(it.item_id) && seen.add(it.item_id))
+    .map((it: any) => ({ itemId: it.item_id, role: isString(it.role) ? it.role : undefined }));
+  if (items.length < 2) return undefined;
+
+  const criteria = (Array.isArray(agentic.criteria) ? agentic.criteria : [])
+    .map((c: any) => transformAgenticChip(c, seen))
+    .filter((c: AgenticCriterion | null): c is AgenticCriterion => !!c && c.itemIds.length >= 2);
+  if (!criteria.length) return undefined;
+
+  const notes: Record<string, Array<AgenticCompareNote>> = {};
+  (Array.isArray(agentic.item_notes) ? agentic.item_notes : []).forEach((note: any) => {
+    if (!isString(note?.item_id) || !isString(note?.text) || !seen.has(note.item_id)) return;
+    notes[note.item_id] = [
+      ...(notes[note.item_id] ?? []),
+      {
+        kind: isString(note.kind) ? note.kind : '+',
+        text: note.text,
+        criterion: isString(note.criterion) ? note.criterion : undefined,
+      },
+    ];
+  });
+
+  const defaultCriterionId = criteria.some(({ id }) => id === agentic.default_criterion_id)
+    ? agentic.default_criterion_id
+    : undefined;
+
+  return {
+    type: 'compare',
+    title: isString(agentic.title) ? agentic.title : undefined,
+    text: isString(agentic.text) ? agentic.text : undefined,
+    items,
+    criteria,
+    defaultCriterionId,
+    notes,
+    results: agenticResults,
+  };
+}
+
+/**
  * Reads `response.agentic`. Returns undefined, so the pod renders classic, when the block is
  * missing, its `type` isn't one this library renders, or no chip survives.
  * Reserved fields (`default_chip_id`, `chips[].action`) and unknown fields are ignored.
@@ -159,6 +213,9 @@ export function transformAgentic(
     .map((result: ApiItem) => transformResultItem(result, options));
 
   const resolvableIds = new Set([...results, ...agenticResults].map(({ id }) => id));
+  if (agentic.type === 'compare') {
+    return transformAgenticCompare(agentic, agenticResults, resolvableIds);
+  }
   const chips = (Array.isArray(agentic.chips) ? agentic.chips : [])
     .map((chip: any) => transformAgenticChip(chip, resolvableIds))
     .filter((chip: AgenticChip | null): chip is AgenticChip => chip !== null);

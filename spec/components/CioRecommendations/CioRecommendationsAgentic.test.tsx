@@ -77,12 +77,12 @@ describe('CioRecommendations agentic intent_groups (RFC rev 45)', () => {
 
   it('opts in with the types the library renders, replacing an integrator-set list', async () => {
     await renderPod('pod_served', {
-      parameters: { numResults: 4, fmtOptions: { fields: ['id'], agentic_types: ['compare'] } },
+      parameters: { numResults: 4, fmtOptions: { fields: ['id'], agentic_types: ['recipe'] } },
     });
 
     expect(mockGetRecommendations).toHaveBeenCalledWith('pdp_alternatives', {
       numResults: 4,
-      fmtOptions: { fields: ['id'], agentic_types: ['intent_groups'] },
+      fmtOptions: { fields: ['id'], agentic_types: ['intent_groups', 'compare'] },
     });
   });
 
@@ -194,11 +194,11 @@ describe('CioRecommendations agentic intent_groups (RFC rev 45)', () => {
     await screen.findByText('Finish the look');
 
     expect(mockGetRecommendationPage).toHaveBeenCalledWith('pdp_page', {
-      fmtOptions: { agentic_types: ['intent_groups'] },
+      fmtOptions: { agentic_types: ['intent_groups', 'compare'] },
       podOverrides: {
         pdp_alternatives: {
           numResults: 6,
-          fmtOptions: { fields: ['id', 'price'], agentic_types: ['intent_groups'] },
+          fmtOptions: { fields: ['id', 'price'], agentic_types: ['intent_groups', 'compare'] },
         },
         pdp_trending: { numResults: 2 },
       },

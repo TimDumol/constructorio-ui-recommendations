@@ -41,12 +41,18 @@ export default function useAgenticTracking({
   container,
   data,
   selectedChipId,
+  firstRenderItems,
+  ctaType = 'chip',
 }: {
   mode: AgenticTrackingMode;
   tracker: AgenticTracker | undefined;
   container: HTMLElement | null;
   data: RecommendationsData;
   selectedChipId: string | null;
+  /** u3: what the first render shows when it isn't `results` (a compare block) */
+  firstRenderItems?: Array<Item>;
+  /** u3: `criterion` for a compare block's criteria */
+  ctaType?: string;
 }) {
   const enabled = mode === 'client' && !!tracker;
   const selectedChipRef = useRef(selectedChipId);
@@ -58,14 +64,17 @@ export default function useAgenticTracking({
     viewedResultId.current = data.resultId;
 
     const { results, totalNumResults } = data.response;
+    const shown = firstRenderItems ?? results;
+    // Sent without `ctaId` even when a default criterion is preselected: the RFC counts arm views
+    // by the absence of `cta_id`. Clicks on the same tiles do carry it.
     tracker!.trackRecommendationView({
       ...podParameters(data),
       url: window.location.href,
-      numResultsViewed: results.length,
+      numResultsViewed: shown.length,
       resultCount: totalNumResults,
-      items: viewedItems(results),
+      items: viewedItems(shown),
     });
-  }, [enabled, tracker, data]);
+  }, [enabled, tracker, data, firstRenderItems]);
 
   useEffect(() => {
     if (!enabled || !container) return undefined;
@@ -105,7 +114,7 @@ export default function useAgenticTracking({
       if (!enabled || typeof tracker!.trackRecommendationCtaClick !== 'function') return;
 
       const pod = podParameters(data);
-      tracker!.trackRecommendationCtaClick({ ...pod, ctaId: chipId, ctaType: 'chip' });
+      tracker!.trackRecommendationCtaClick({ ...pod, ctaId: chipId, ctaType });
       tracker!.trackRecommendationView({
         ...pod,
         url: window.location.href,
@@ -115,7 +124,7 @@ export default function useAgenticTracking({
         ctaId: chipId,
       });
     },
-    [enabled, tracker, data],
+    [enabled, tracker, data, ctaType],
   );
 
   return { trackChipSelected };

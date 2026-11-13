@@ -1,0 +1,300 @@
+{
+  "request": {
+    "num_results": 5,
+    "item_id": "soundcore-space-q45",
+    "pod_id": "pdp_alternatives",
+    "filters": {},
+    "fmt_options": {
+      "agentic_types": [
+        "intent_groups",
+        "compare"
+      ]
+    }
+  },
+  "response": {
+    "pod": {
+      "id": "pdp_alternatives",
+      "display_name": "Similar items"
+    },
+    "results": [
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "sony-wh-1000xm5",
+          "url": "https://shop.example.com/p/sony-wh-1000xm5",
+          "image_url": "https://cdn.example.com/img/sony-wh-1000xm5.jpg",
+          "price": 399.99
+        },
+        "value": "WH-1000XM5",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "bestsellers"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "bose-qc-ultra",
+          "url": "https://shop.example.com/p/bose-qc-ultra",
+          "image_url": "https://cdn.example.com/img/bose-qc-ultra.jpg",
+          "price": 429.0
+        },
+        "value": "QuietComfort Ultra",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "bestsellers"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "sennheiser-momentum-4",
+          "url": "https://shop.example.com/p/sennheiser-momentum-4",
+          "image_url": "https://cdn.example.com/img/sennheiser-momentum-4.jpg",
+          "price": 379.95
+        },
+        "value": "Momentum 4 Wireless",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "bestsellers"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "apple-airpods-max",
+          "url": "https://shop.example.com/p/apple-airpods-max",
+          "image_url": "https://cdn.example.com/img/apple-airpods-max.jpg",
+          "price": 549.0
+        },
+        "value": "AirPods Max",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "bestsellers"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "sony-wh-1000xm4",
+          "url": "https://shop.example.com/p/sony-wh-1000xm4",
+          "image_url": "https://cdn.example.com/img/sony-wh-1000xm4.jpg",
+          "price": 279.99
+        },
+        "value": "WH-1000XM4",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "bestsellers"
+        }
+      }
+    ],
+    "total_num_results": 5,
+    "agentic": {
+      "type": "compare",
+      "title": "Worth a look before you buy",
+      "text": "What each one does better than the Space Q45.",
+      "items": [
+        {
+          "item_id": "sony-wh-1000xm5",
+          "role": "pick"
+        },
+        {
+          "item_id": "bose-qc-ultra",
+          "role": "step_up"
+        },
+        {
+          "item_id": "sennheiser-momentum-4"
+        },
+        {
+          "item_id": "apple-airpods-max"
+        },
+        {
+          "item_id": "sony-wh-1000xm4"
+        },
+        {
+          "item_id": "soundcore-space-one",
+          "role": "cheaper"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "cr_noise",
+          "label": "Noise cancelling",
+          "text": "Ranked by noise cancelling.",
+          "item_ids": [
+            "bose-qc-ultra",
+            "sony-wh-1000xm5",
+            "sennheiser-momentum-4",
+            "sony-wh-1000xm4",
+            "soundcore-space-one"
+          ]
+        },
+        {
+          "id": "cr_sound",
+          "label": "Sound",
+          "text": "Ranked by sound quality.",
+          "item_ids": [
+            "sennheiser-momentum-4",
+            "apple-airpods-max",
+            "sony-wh-1000xm5",
+            "bose-qc-ultra",
+            "sony-wh-1000xm4"
+          ]
+        },
+        {
+          "id": "cr_calls",
+          "label": "Call quality",
+          "text": "Ranked by call quality.",
+          "item_ids": [
+            "sony-wh-1000xm5",
+            "bose-qc-ultra",
+            "sennheiser-momentum-4",
+            "apple-airpods-max"
+          ]
+        },
+        {
+          "id": "cr_battery",
+          "label": "Battery",
+          "text": "Ranked by battery life.",
+          "item_ids": [
+            "sennheiser-momentum-4",
+            "soundcore-space-one",
+            "sony-wh-1000xm5",
+            "sony-wh-1000xm4",
+            "bose-qc-ultra"
+          ]
+        }
+      ],
+      "item_notes": [
+        {
+          "item_id": "sony-wh-1000xm5",
+          "kind": "+",
+          "text": "Stronger noise cancelling, per reviews",
+          "criterion": "cr_noise"
+        },
+        {
+          "item_id": "sony-wh-1000xm5",
+          "kind": "+",
+          "text": "Clearest calls here, per 2,300 reviews",
+          "criterion": "cr_calls"
+        },
+        {
+          "item_id": "sony-wh-1000xm5",
+          "kind": "+",
+          "text": "250 g, 45 g lighter"
+        },
+        {
+          "item_id": "sony-wh-1000xm5",
+          "kind": "-",
+          "text": "30 h battery vs 50 h",
+          "criterion": "cr_battery"
+        },
+        {
+          "item_id": "sony-wh-1000xm5",
+          "kind": "=",
+          "text": "Same LDAC hi-res support",
+          "criterion": "cr_sound"
+        },
+        {
+          "item_id": "bose-qc-ultra",
+          "kind": "+",
+          "text": "Best noise cancelling on planes",
+          "criterion": "cr_noise"
+        },
+        {
+          "item_id": "bose-qc-ultra",
+          "kind": "+",
+          "text": "Top comfort score in reviews"
+        },
+        {
+          "item_id": "bose-qc-ultra",
+          "kind": "-",
+          "text": "24 h battery vs 50 h",
+          "criterion": "cr_battery"
+        },
+        {
+          "item_id": "bose-qc-ultra",
+          "kind": "-",
+          "text": "No LDAC",
+          "criterion": "cr_sound"
+        },
+        {
+          "item_id": "sennheiser-momentum-4",
+          "kind": "+",
+          "text": "60 h battery, longest here",
+          "criterion": "cr_battery"
+        },
+        {
+          "item_id": "sennheiser-momentum-4",
+          "kind": "+",
+          "text": "Detailed, balanced sound, per reviews",
+          "criterion": "cr_sound"
+        },
+        {
+          "item_id": "sennheiser-momentum-4",
+          "kind": "+",
+          "text": "Sidetone, so you hear your own voice",
+          "criterion": "cr_calls"
+        },
+        {
+          "item_id": "apple-airpods-max",
+          "kind": "+",
+          "text": "Spatial audio, instant iPhone switching",
+          "criterion": "cr_sound"
+        },
+        {
+          "item_id": "apple-airpods-max",
+          "kind": "-",
+          "text": "385 g, 90 g heavier"
+        },
+        {
+          "item_id": "sony-wh-1000xm4",
+          "kind": "+",
+          "text": "Folds flat into a smaller case"
+        },
+        {
+          "item_id": "sony-wh-1000xm4",
+          "kind": "=",
+          "text": "Same LDAC support",
+          "criterion": "cr_sound"
+        },
+        {
+          "item_id": "soundcore-space-one",
+          "kind": "=",
+          "text": "Same app and LDAC support",
+          "criterion": "cr_sound"
+        },
+        {
+          "item_id": "soundcore-space-one",
+          "kind": "-",
+          "text": "40 h battery vs 50 h",
+          "criterion": "cr_battery"
+        }
+      ],
+      "results": [
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "soundcore-space-one",
+            "url": "https://shop.example.com/p/soundcore-space-one",
+            "image_url": "https://cdn.example.com/img/soundcore-space-one.jpg",
+            "price": 99.99
+          },
+          "value": "Space One",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "bestsellers"
+          }
+        }
+      ],
+      "default_criterion_id": "cr_calls"
+    }
+  },
+  "result_id": "c0000000-0000-4000-8000-0000000aisha"
+}
