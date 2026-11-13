@@ -100,10 +100,12 @@ export default function useAgenticTracking({
   /** Call when a chip is selected (not when it is cleared) with the tiles it shows */
   const trackChipSelected = useCallback(
     (chipId: string, shownItems: Array<Item>) => {
-      if (!enabled) return;
+      // A client without the CTA click method also drops `ctaId`, and a chip view without it would
+      // count as another first-render view in the arm comparison: send nothing
+      if (!enabled || typeof tracker!.trackRecommendationCtaClick !== 'function') return;
 
       const pod = podParameters(data);
-      tracker!.trackRecommendationCtaClick?.({ ...pod, ctaId: chipId, ctaType: 'chip' });
+      tracker!.trackRecommendationCtaClick({ ...pod, ctaId: chipId, ctaType: 'chip' });
       tracker!.trackRecommendationView({
         ...pod,
         url: window.location.href,

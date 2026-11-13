@@ -292,6 +292,20 @@ describe('CioRecommendations agentic intent_groups (RFC rev 45)', () => {
       );
     });
 
+    it('sends no chip view through a client that has no CTA click method (it would drop ctaId)', async () => {
+      const ctaClick = mockTracker.trackRecommendationCtaClick;
+      // @ts-expect-error simulate client-js 2.67.x
+      delete mockTracker.trackRecommendationCtaClick;
+      try {
+        await renderPod('pod_served', { agenticTracking: 'client' });
+
+        fireEvent.click(chip('Dressier'));
+        expect(mockTracker.trackRecommendationView).toHaveBeenCalledTimes(1);
+      } finally {
+        mockTracker.trackRecommendationCtaClick = ctaClick;
+      }
+    });
+
     it('sends nothing in beacon mode', async () => {
       await renderPod('pod_served');
 
