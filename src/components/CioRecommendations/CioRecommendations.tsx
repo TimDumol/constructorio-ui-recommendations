@@ -15,10 +15,10 @@ import useRecommendationResults, {
 } from '../../hooks/useRecommendationResults';
 import CioRecommendationsProvider from './CioRecommendationsProvider';
 import {
-  Agentic,
   CioRecommendationsProviderProps,
   Item,
   RecommendationsContextValue,
+  RecommendationsData,
 } from '../../types';
 import { getRecommendationsPodContainerDataAttributes } from '../../utils/dataAttributeHelpers';
 import PodHeader, { PodHeaderOverrides } from '../PodHeader';
@@ -32,22 +32,15 @@ import {
   CioRecommendationsErrorOverrides,
 } from './CioRecommendationsError';
 import useRecommendationEvents from '../../hooks/useRecommendationEvents';
-import AgenticChips, { AgenticChipsOverrides } from '../AgenticChips';
-import { getChipItems } from '../../utils/agentic';
 
 export interface CioRecommendationsRenderProps extends RecommendationsContextValue {
-  /** The pod's results, or the active chip's items */
   items: Item[];
-  agentic?: Agentic;
-  activeChipId: string | null;
-  onChipClick: (chipId: string) => void;
 }
 
 export interface CioRecommendationsComponentOverrides
   extends ComponentOverrideProps<CioRecommendationsRenderProps> {
   carousel?: CarouselOverrides;
   podHeader?: PodHeaderOverrides;
-  chips?: AgenticChipsOverrides;
   loading?: CioRecommendationsLoadingOverrides;
   error?: CioRecommendationsErrorOverrides;
 }
@@ -60,19 +53,51 @@ export interface CioRecommendationsProps
   extends CioRecommendationsProviderProps,
     CioRecommendationsInnerProps {}
 
-export function CioRecommendationsInner(props: CioRecommendationsInnerProps) {
-  const { children, componentOverrides } = props;
-  const recommendationsResponse = useRecommendationResults();
+export interface CioRecommendationsResultsProps extends CioRecommendationsInnerProps {
+  data: RecommendationsData;
+}
+
+/**
+ * Renders one loaded pod: its tracking container, header and carousel.
+ * Shared by `CioRecommendations` and `CioRecommendationsPage`.
+ */
+export function CioRecommendationsResults(props: CioRecommendationsResultsProps) {
+  const { children, componentOverrides, data } = props;
   const context = useCioRecommendationContext();
   const { podSubheader } = context;
   const [containerElement, setContainerElement] = useState<HTMLDivElement | null>(null);
-  const [activeChip, setActiveChip] = useState<{ resultId: string; chipId: string } | null>(null);
 
   const containerRef = useCallback((node: HTMLDivElement | null) => {
     setContainerElement(node);
   }, []);
 
   useRecommendationEvents(containerElement);
+
+  const podData = data.response.pod;
+  const items = data.response.results;
+  const { displayName } = podData;
+
+  const dataAttributes = getRecommendationsPodContainerDataAttributes(data);
+
+  return (
+    <div ref={containerRef} className='cio-recommendations' {...dataAttributes}>
+      <RenderPropsWrapper
+        props={{ items, ...context }}
+        override={children || componentOverrides?.reactNode}>
+        <PodHeader
+          podHeader={displayName}
+          podSubheader={podSubheader}
+          componentOverrides={componentOverrides?.podHeader}
+        />
+        <Carousel items={items} componentOverrides={componentOverrides?.carousel} />
+      </RenderPropsWrapper>
+    </div>
+  );
+}
+
+export function CioRecommendationsInner(props: CioRecommendationsInnerProps) {
+  const { children, componentOverrides } = props;
+  const recommendationsResponse = useRecommendationResults();
 
   if (isResponseLoading(recommendationsResponse)) {
     return <CioRecommendationsLoading componentOverrides={componentOverrides?.loading} />;
@@ -88,44 +113,12 @@ export function CioRecommendationsInner(props: CioRecommendationsInnerProps) {
   }
 
   if (isResponseLoaded(recommendationsResponse)) {
-    const { resultId } = recommendationsResponse.data;
-    const { pod: podData, results, agentic } = recommendationsResponse.data.response;
-    const { displayName } = podData;
-    // A new response clears the chip picked on the previous one
-    const activeChipId = activeChip?.resultId === resultId ? activeChip.chipId : null;
-    const items = getChipItems(results, agentic, activeChipId);
-    const onChipClick = (chipId: string) =>
-      setActiveChip(chipId === activeChipId ? null : { resultId, chipId });
-
-    const dataAttributes = getRecommendationsPodContainerDataAttributes(
-      recommendationsResponse.data,
-    );
-
     return (
-      <div ref={containerRef} className='cio-recommendations' {...dataAttributes}>
-        <RenderPropsWrapper
-          props={{ items, agentic, activeChipId, onChipClick, ...context }}
-          override={children || componentOverrides?.reactNode}>
-          <PodHeader
-            podHeader={agentic?.title ?? displayName}
-            podSubheader={agentic?.message ?? podSubheader}
-            componentOverrides={componentOverrides?.podHeader}
-          />
-          {agentic && (
-            <AgenticChips
-              chips={agentic.chips}
-              activeChipId={activeChipId}
-              onChipClick={onChipClick}
-              componentOverrides={componentOverrides?.chips}
-            />
-          )}
-          <Carousel
-            key={activeChipId ?? ''}
-            items={items}
-            componentOverrides={componentOverrides?.carousel}
-          />
-        </RenderPropsWrapper>
-      </div>
+      <CioRecommendationsResults
+        data={recommendationsResponse.data}
+        componentOverrides={componentOverrides}>
+        {children}
+      </CioRecommendationsResults>
     );
   }
 
@@ -145,7 +138,6 @@ export default function CioRecommendations(props: CioRecommendationsProps) {
 }
 
 CioRecommendations.PodHeader = PodHeader;
-CioRecommendations.AgenticChips = AgenticChips;
 CioRecommendations.Carousel = Carousel;
 CioRecommendations.ProductCard = ProductCard;
 CioRecommendations.Loading = CioRecommendationsLoading;

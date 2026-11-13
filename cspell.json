@@ -5,5 +5,5 @@
   "dictionaries": ["en_US", "html", "css"],
   "ignorePaths": ["lib", "docs"],
   "flagWords": [],
-  "words": ["agentic", "constructorio", "cnstrc", "Autodocs", "autodocs"]
+  "words": ["agentic", "constructorio", "cnstrc", "Autodocs", "autodocs", "subheaders"]
 }
