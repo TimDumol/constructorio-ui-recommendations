@@ -82,7 +82,7 @@ describe('CioRecommendations agentic intent_groups (RFC rev 45)', () => {
 
     expect(mockGetRecommendations).toHaveBeenCalledWith('pdp_alternatives', {
       numResults: 4,
-      fmtOptions: { fields: ['id'], agentic_types: ['intent_groups'] },
+      fmtOptions: { fields: ['id'], agentic_types: ['intent_groups', 'recipe', 'routine'] },
     });
   });
 
@@ -194,11 +194,11 @@ describe('CioRecommendations agentic intent_groups (RFC rev 45)', () => {
     await screen.findByText('Finish the look');
 
     expect(mockGetRecommendationPage).toHaveBeenCalledWith('pdp_page', {
-      fmtOptions: { agentic_types: ['intent_groups'] },
+      fmtOptions: { agentic_types: ['intent_groups', 'recipe', 'routine'] },
       podOverrides: {
         pdp_alternatives: {
           numResults: 6,
-          fmtOptions: { fields: ['id', 'price'], agentic_types: ['intent_groups'] },
+          fmtOptions: { fields: ['id', 'price'], agentic_types: ['intent_groups', 'recipe', 'routine'] },
         },
         pdp_trending: { numResults: 2 },
       },

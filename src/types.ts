@@ -90,8 +90,71 @@ export interface AgenticIntentGroups extends AgenticBase {
   itemNotes: Record<string, string>;
 }
 
+/**
+ * One line of a plan (`recipe`, `routine`): per-item data that can differ between plans, so it
+ * lives here and never on the result item.
+ */
+export interface AgenticPlanLine {
+  itemId: string;
+  variationId?: string;
+  qty: number;
+  unit?: string;
+  role?: string;
+  step?: number;
+  slot?: string;
+  optional?: boolean;
+  /** Plain-text badge for this item in this plan */
+  note?: string;
+  /** `seed`: the page's own item; `in_cart`: already in the shopper's cart. Unknown: render as is */
+  state?: string;
+  /** The tile, for lines whose id resolves in `results` or `agentic.results`; never for `seed`
+   * or `in_cart` lines, which aren't in the response */
+  item?: Item;
+}
+
+export interface AgenticPlan {
+  id: string;
+  label: string;
+  title?: string;
+  text?: string;
+  servings?: number;
+  prepTimeMinutes?: number;
+  cookTimeMinutes?: number;
+  steps: Array<string>;
+  lines: Array<AgenticPlanLine>;
+  /** The "add all" CTA id */
+  addAllId: string;
+}
+
+export interface AgenticConstraint {
+  id?: string;
+  type: string;
+  itemIds: Array<string>;
+  text: string;
+}
+
+export interface AgenticPlans extends AgenticBase {
+  type: 'recipe' | 'routine';
+  plans: Array<AgenticPlan>;
+  defaultPlanId?: string;
+  constraints: Array<AgenticConstraint>;
+  itemNotes: Record<string, string>;
+}
+
 /** The `agentic` block, narrowed to a type this library renders */
-export type Agentic = AgenticIntentGroups;
+export type Agentic = AgenticIntentGroups | AgenticPlans;
+
+export const isPlanBlock = (agentic: Agentic | undefined): agentic is AgenticPlans =>
+  agentic?.type === 'recipe' || agentic?.type === 'routine';
+
+/** What "add all" hands the integrator, who owns the cart */
+export interface AddAllDetail {
+  podId: string;
+  resultId: string;
+  planId: string;
+  ctaId: string;
+  lines: Array<{ itemId: string; variationId?: string; qty: number; item?: Item }>;
+}
 
 /** An event the library emits for the pod's `agentic` module */
 export type AgenticTrackingMode = 'beacon' | 'client';
@@ -212,6 +275,8 @@ export interface Callbacks {
   onCarouselNext?: (e: CustomEvent<CarouselNavEventDetail>) => void;
   /** Called when the carousel previous button is clicked */
   onCarouselPrevious?: (e: CustomEvent<CarouselNavEventDetail>) => void;
+  /** Called when a plan's "add all" button is clicked, with every line still to add */
+  onAddAll?: (detail: AddAllDetail) => void;
   /** Whether to allow event propagation past the container. Defaults to false. */
   allowPropagation?: boolean;
 }

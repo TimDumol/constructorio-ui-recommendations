@@ -1,0 +1,389 @@
+{
+  "request": {
+    "section": "qOLelUPlRPWZpxESJXfk",
+    "item_id": "chicken-breast-fillets",
+    "num_results": 5,
+    "fmt_options": {
+      "agentic_types": [
+        "intent_groups",
+        "recipe",
+        "routine"
+      ]
+    },
+    "features": {},
+    "feature_variants": {},
+    "pod_id": "groc_meal"
+  },
+  "result_id": "a3e88d41-a9f5-4921-a1ab-39d64a493225",
+  "response": {
+    "results": [
+      {
+        "data": {
+          "id": "chicken-stock-1l"
+        },
+        "value": "Chicken stock 1 L",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "custom_item_item",
+          "type": "custom_external_mappings__recipe_ingredients"
+        },
+        "matched_terms": []
+      },
+      {
+        "data": {
+          "id": "celery"
+        },
+        "value": "Celery",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "custom_item_item",
+          "type": "custom_external_mappings__recipe_ingredients"
+        },
+        "matched_terms": []
+      },
+      {
+        "data": {
+          "id": "lemon"
+        },
+        "value": "Lemon",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "custom_item_item",
+          "type": "custom_external_mappings__recipe_ingredients"
+        },
+        "matched_terms": []
+      },
+      {
+        "data": {
+          "id": "fresh-dill"
+        },
+        "value": "Fresh dill",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "custom_item_item",
+          "type": "custom_external_mappings__recipe_ingredients"
+        },
+        "matched_terms": []
+      },
+      {
+        "data": {
+          "id": "onion"
+        },
+        "value": "Onion",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "custom_item_item",
+          "type": "custom_external_mappings__recipe_ingredients"
+        },
+        "matched_terms": []
+      }
+    ],
+    "total_num_results": 5,
+    "pod": {
+      "id": "groc_meal",
+      "display_name": "Make it a meal",
+      "channels": [
+        "site"
+      ]
+    },
+    "agentic": {
+      "type": "recipe",
+      "title": "Make it a meal",
+      "text": "Popular recipes for chicken breast, matched to what we stock.",
+      "plans": [
+        {
+          "id": "p_soup",
+          "label": "Soup",
+          "title": "Lemon chicken and rice soup",
+          "servings": 2,
+          "prep_time_minutes": 5,
+          "cook_time_minutes": 15,
+          "steps": [
+            "Simmer the stock with the rice and vegetables.",
+            "Add the chicken, then lemon and dill."
+          ],
+          "lines": [
+            {
+              "item_id": "chicken-breast-fillets",
+              "variation_id": "chicken-breast-fillets-500g",
+              "qty": 1,
+              "role": "main",
+              "state": "seed"
+            },
+            {
+              "item_id": "chicken-stock-1l",
+              "qty": 1
+            },
+            {
+              "item_id": "celery",
+              "qty": 1
+            },
+            {
+              "item_id": "lemon",
+              "qty": 1
+            },
+            {
+              "item_id": "fresh-dill",
+              "qty": 1
+            },
+            {
+              "item_id": "onion",
+              "qty": 1
+            },
+            {
+              "item_id": "basmati-rice",
+              "qty": 1,
+              "state": "in_cart"
+            },
+            {
+              "item_id": "carrots",
+              "qty": 1,
+              "state": "in_cart"
+            }
+          ],
+          "add_all": {
+            "id": "a_soup"
+          }
+        },
+        {
+          "id": "p_stirfry",
+          "label": "Stir-fry",
+          "title": "Ginger chicken stir-fry",
+          "servings": 2,
+          "prep_time_minutes": 5,
+          "cook_time_minutes": 10,
+          "steps": [
+            "Cook the rice.",
+            "Stir-fry the chicken, then the vegetables."
+          ],
+          "lines": [
+            {
+              "item_id": "chicken-breast-fillets",
+              "variation_id": "chicken-breast-fillets-500g",
+              "qty": 1,
+              "role": "main",
+              "state": "seed"
+            },
+            {
+              "item_id": "broccoli",
+              "qty": 1
+            },
+            {
+              "item_id": "garlic-3",
+              "qty": 1
+            },
+            {
+              "item_id": "basmati-rice",
+              "qty": 1,
+              "state": "in_cart"
+            },
+            {
+              "item_id": "onion",
+              "qty": 1
+            }
+          ],
+          "add_all": {
+            "id": "a_stirfry"
+          }
+        },
+        {
+          "id": "p_fajitas",
+          "label": "Fajitas",
+          "title": "Sheet-pan fajitas",
+          "servings": 3,
+          "prep_time_minutes": 5,
+          "cook_time_minutes": 20,
+          "steps": [
+            "Roast the chicken and onions on one tray.",
+            "Serve in tortillas with salad."
+          ],
+          "lines": [
+            {
+              "item_id": "chicken-breast-fillets",
+              "variation_id": "chicken-breast-fillets-500g",
+              "qty": 1,
+              "role": "main",
+              "state": "seed"
+            },
+            {
+              "item_id": "flour-tortillas-8",
+              "qty": 1
+            },
+            {
+              "item_id": "onion",
+              "qty": 2
+            },
+            {
+              "item_id": "mixed-salad-200g",
+              "qty": 1
+            },
+            {
+              "item_id": "lemon",
+              "qty": 1
+            }
+          ],
+          "add_all": {
+            "id": "a_fajitas"
+          }
+        },
+        {
+          "id": "p_prep",
+          "label": "Meal prep",
+          "title": "High-protein meal-prep bowls",
+          "servings": 5,
+          "prep_time_minutes": 5,
+          "cook_time_minutes": 25,
+          "steps": [
+            "Roast the chicken and sweet potato.",
+            "Portion into five containers."
+          ],
+          "lines": [
+            {
+              "item_id": "chicken-breast-fillets",
+              "variation_id": "chicken-breast-fillets-500g",
+              "qty": 3,
+              "role": "main",
+              "state": "seed"
+            },
+            {
+              "item_id": "brown-rice-1kg",
+              "qty": 1
+            },
+            {
+              "item_id": "broccoli",
+              "qty": 2
+            },
+            {
+              "item_id": "sweet-potato",
+              "qty": 3
+            },
+            {
+              "item_id": "greek-yoghurt-500g",
+              "qty": 1
+            },
+            {
+              "item_id": "meal-prep-containers-10",
+              "qty": 1,
+              "role": "equipment"
+            }
+          ],
+          "add_all": {
+            "id": "a_prep"
+          }
+        }
+      ],
+      "default_plan_id": "p_soup",
+      "results": [
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "broccoli"
+          },
+          "value": "Broccoli",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "custom_item_item",
+            "type": "custom_external_mappings__recipe_ingredients"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "garlic-3"
+          },
+          "value": "Garlic, 3 bulbs",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "custom_item_item",
+            "type": "custom_external_mappings__recipe_ingredients"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "flour-tortillas-8"
+          },
+          "value": "Flour tortillas, 8",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "custom_item_item",
+            "type": "custom_external_mappings__recipe_ingredients"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "mixed-salad-200g"
+          },
+          "value": "Mixed salad 200 g",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "custom_item_item",
+            "type": "custom_external_mappings__recipe_ingredients"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "brown-rice-1kg"
+          },
+          "value": "Brown rice 1 kg",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "custom_item_item",
+            "type": "custom_external_mappings__recipe_ingredients"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "sweet-potato"
+          },
+          "value": "Sweet potato",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "custom_item_item",
+            "type": "custom_external_mappings__recipe_ingredients"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "greek-yoghurt-500g"
+          },
+          "value": "Greek yoghurt 500 g",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "custom_item_item",
+            "type": "custom_external_mappings__recipe_ingredients"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "meal-prep-containers-10"
+          },
+          "value": "Meal-prep containers, 10",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "custom_item_item",
+            "type": "custom_external_mappings__recipe_ingredients"
+          }
+        }
+      ]
+    }
+  }
+}

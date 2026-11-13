@@ -2,6 +2,9 @@ import { RENDERED_AGENTIC_TYPES } from '../constants';
 import {
   Agentic,
   AgenticChip,
+  AgenticPlan,
+  AgenticPlanLine,
+  AgenticPlans,
   Item,
   RecommendationPageParameters,
   RecommendationPagePodOverride,
@@ -62,7 +65,7 @@ export function getChipItems(
   agentic: Agentic | undefined,
   chip: AgenticChip | undefined,
 ): Array<Item> {
-  if (!agentic || !chip) return results;
+  if (!agentic || !chip || agentic.type !== 'intent_groups') return results;
 
   const tilesById = new Map<string, Array<Item>>();
   [...results, ...agentic.results].forEach((item) => {
@@ -90,4 +93,32 @@ export function applyItemNotes(items: Array<Item>, agentic: Agentic | undefined)
 
     return note ? { ...item, description: note, agenticNote: note } : item;
   });
+}
+
+/**
+ * The lines "add all" sends: every line except those already in the cart. The seed line is
+ * included with its quantity; the vision's mockups disagree on this (one leaves the seed out,
+ * another adds it twice).
+ */
+export function addAllLines(plan: AgenticPlan): Array<AgenticPlanLine> {
+  return plan.lines.filter(({ state }) => state !== 'in_cart');
+}
+
+/** A plan type has no "nothing selected" state: the selected plan, the default, or the first */
+export function getShownPlan(
+  agentic: AgenticPlans | undefined,
+  selectedId: string | undefined,
+): AgenticPlan | undefined {
+  if (!agentic) return undefined;
+
+  return (
+    agentic.plans.find(({ id }) => id === selectedId) ||
+    agentic.plans.find(({ id }) => id === agentic.defaultPlanId) ||
+    agentic.plans[0]
+  );
+}
+
+/** The tiles a plan shows: its lines that resolve to an item */
+export function planItems(plan: AgenticPlan | undefined): Array<Item> {
+  return (plan?.lines ?? []).flatMap(({ item }) => (item ? [item] : []));
 }

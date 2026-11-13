@@ -97,7 +97,7 @@ describe('CioRecommendationsPage', () => {
     expect(mockGetRecommendationPage).toHaveBeenCalledTimes(1);
     expect(mockGetRecommendationPage).toHaveBeenCalledWith('pdp_b2c', {
       ...parameters,
-      fmtOptions: { agentic_types: ['intent_groups'] },
+      fmtOptions: { agentic_types: ['intent_groups', 'recipe', 'routine'] },
     });
     expect(mockGetRecommendations).not.toHaveBeenCalled();
   });

@@ -1,0 +1,204 @@
+{
+  "request": {
+    "section": "qOLelUPlRPWZpxESJXfk",
+    "item_id": "retinol-serum",
+    "num_results": 3,
+    "fmt_options": {
+      "agentic_types": [
+        "intent_groups",
+        "recipe",
+        "routine"
+      ]
+    },
+    "features": {},
+    "feature_variants": {},
+    "pod_id": "beauty_routine"
+  },
+  "result_id": "60c1dafa-66f2-414b-abe8-53c391d4194f",
+  "response": {
+    "results": [
+      {
+        "data": {
+          "id": "gentle-cream-cleanser"
+        },
+        "value": "Gentle Cream Cleanser, fragrance-free",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "custom_item_item",
+          "type": "custom_external_mappings__routine_steps"
+        },
+        "matched_terms": []
+      },
+      {
+        "data": {
+          "id": "ceramide-moisturiser"
+        },
+        "value": "Ceramide Barrier Moisturiser",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "custom_item_item",
+          "type": "custom_external_mappings__routine_steps"
+        },
+        "matched_terms": []
+      },
+      {
+        "data": {
+          "id": "mineral-spf-50"
+        },
+        "value": "Daily Mineral SPF 50",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "custom_item_item",
+          "type": "custom_external_mappings__routine_steps"
+        },
+        "matched_terms": []
+      }
+    ],
+    "total_num_results": 3,
+    "pod": {
+      "id": "beauty_routine",
+      "display_name": "Your routine",
+      "channels": [
+        "site"
+      ]
+    },
+    "agentic": {
+      "type": "routine",
+      "title": "How to use it in a routine",
+      "text": "Where this serum goes, and what it needs alongside it.",
+      "plans": [
+        {
+          "id": "r_evening",
+          "label": "Evening routine",
+          "title": "Your evening routine",
+          "text": "All fragrance-free.",
+          "lines": [
+            {
+              "item_id": "gentle-cream-cleanser",
+              "qty": 1,
+              "role": "cleanse",
+              "step": 1,
+              "slot": "evening"
+            },
+            {
+              "item_id": "retinol-serum",
+              "qty": 1,
+              "role": "treatment",
+              "step": 2,
+              "slot": "evening",
+              "state": "seed"
+            },
+            {
+              "item_id": "ceramide-moisturiser",
+              "qty": 1,
+              "role": "moisturise",
+              "step": 3,
+              "slot": "evening",
+              "note": "Ceramides support the skin barrier"
+            },
+            {
+              "item_id": "mineral-spf-50",
+              "qty": 1,
+              "role": "protect",
+              "step": 1,
+              "slot": "morning",
+              "note": "Required with retinol"
+            },
+            {
+              "item_id": "ceramide-moisturiser",
+              "qty": 1,
+              "role": "moisturise",
+              "step": 2,
+              "slot": "morning",
+              "note": "Under your SPF"
+            }
+          ],
+          "add_all": {
+            "id": "a_evening"
+          }
+        },
+        {
+          "id": "r_starter",
+          "label": "Starting retinol",
+          "title": "Starting retinol? Keep it simple",
+          "text": "Start 2 to 3 nights a week, then build up.",
+          "lines": [
+            {
+              "item_id": "gentle-cream-cleanser",
+              "qty": 1,
+              "role": "cleanse",
+              "step": 1,
+              "slot": "evening",
+              "note": "Gentle start"
+            },
+            {
+              "item_id": "retinol-serum",
+              "qty": 1,
+              "role": "treatment",
+              "step": 2,
+              "slot": "evening",
+              "state": "seed"
+            },
+            {
+              "item_id": "ceramide-moisturiser",
+              "qty": 1,
+              "role": "moisturise",
+              "step": 3,
+              "slot": "evening",
+              "note": "Hydrates after retinol"
+            },
+            {
+              "item_id": "mineral-spf-50",
+              "qty": 1,
+              "role": "protect",
+              "step": 1,
+              "slot": "morning",
+              "note": "Daily, every morning"
+            }
+          ],
+          "add_all": {
+            "id": "a_starter"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k_spf",
+          "type": "requires",
+          "item_ids": [
+            "retinol-serum",
+            "mineral-spf-50"
+          ],
+          "text": "Required with retinol"
+        },
+        {
+          "id": "k_vitc",
+          "type": "conflicts",
+          "item_ids": [
+            "retinol-serum",
+            "vitamin-c-serum"
+          ],
+          "text": "Use vitamin C in the morning, not on the same night as retinol."
+        },
+        {
+          "id": "k_aha",
+          "type": "conflicts",
+          "item_ids": [
+            "retinol-serum",
+            "aha-toner"
+          ],
+          "text": "Use AHA and retinol on different nights."
+        }
+      ],
+      "item_notes": [
+        {
+          "item_id": "mineral-spf-50",
+          "text": "Required with retinol"
+        }
+      ]
+    }
+  }
+}

@@ -17,7 +17,9 @@ import CioRecommendationsProvider from './CioRecommendationsProvider';
 import {
   Agentic,
   AgenticChip,
+  AgenticPlan as Plan,
   CioRecommendationsProviderProps,
+  isPlanBlock,
   Item,
   RecommendationsContextValue,
   RecommendationsData,
@@ -36,7 +38,14 @@ import {
 import useRecommendationEvents from '../../hooks/useRecommendationEvents';
 import useAgenticTracking, { AgenticTracker } from '../../hooks/useAgenticTracking';
 import AgenticChips, { AgenticChipsOverrides } from '../AgenticChips';
-import { applyItemNotes, getChipItems } from '../../utils/agentic';
+import AgenticPlan, { AgenticPlanOverrides } from '../AgenticPlan';
+import {
+  addAllLines,
+  applyItemNotes,
+  getChipItems,
+  getShownPlan,
+  planItems,
+} from '../../utils/agentic';
 
 export interface CioRecommendationsRenderProps extends RecommendationsContextValue {
   /** The tiles shown: `results`, or the selected chip's tiles */
@@ -53,6 +62,7 @@ export interface CioRecommendationsComponentOverrides
   carousel?: CarouselOverrides;
   podHeader?: PodHeaderOverrides;
   chips?: AgenticChipsOverrides;
+  plan?: AgenticPlanOverrides;
   loading?: CioRecommendationsLoadingOverrides;
   error?: CioRecommendationsErrorOverrides;
 }
@@ -76,7 +86,7 @@ export interface CioRecommendationsResultsProps extends CioRecommendationsInnerP
 export function CioRecommendationsResults(props: CioRecommendationsResultsProps) {
   const { children, componentOverrides, data } = props;
   const context = useCioRecommendationContext();
-  const { podSubheader, cioClient, agenticTracking = 'beacon' } = context;
+  const { podSubheader, cioClient, agenticTracking = 'beacon', callbacks } = context;
   const [containerElement, setContainerElement] = useState<HTMLDivElement | null>(null);
   const [selected, setSelected] = useState<{ resultId: string; chipId: string } | null>(null);
 
@@ -90,21 +100,52 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
   const { pod: podData, results, agentic } = data.response;
   const { displayName } = podData;
 
+  const planBlock = isPlanBlock(agentic) ? agentic : undefined;
+  const chipBlock = agentic?.type === 'intent_groups' ? agentic : undefined;
   // A new response starts with no chip selected
   const selectedChip: AgenticChip | undefined =
     selected?.resultId === resultId
-      ? agentic?.chips.find(({ id }) => id === selected.chipId)
+      ? chipBlock?.chips.find(({ id }) => id === selected.chipId)
       : undefined;
-  const selectedChipId = selectedChip?.id ?? null;
+  const shownPlan = getShownPlan(
+    planBlock,
+    selected?.resultId === resultId ? selected.chipId : undefined,
+  );
+  const selectedChipId = selectedChip?.id ?? (selected && shownPlan ? shownPlan.id : null);
   const items = applyItemNotes(getChipItems(results, agentic, selectedChip), agentic);
 
-  const { trackChipSelected } = useAgenticTracking({
+  const { trackChipSelected, trackAddAll } = useAgenticTracking({
     mode: agenticTracking,
     tracker: cioClient?.tracker as unknown as AgenticTracker | undefined,
     container: containerElement,
     data,
     selectedChipId,
+    firstViewItems: planBlock ? planItems(shownPlan) : undefined,
   });
+
+  const onPlanClick = (planId: string) => {
+    const plan = planBlock?.plans.find(({ id }) => id === planId);
+    if (!plan || plan.id === shownPlan?.id) return;
+    setSelected({ resultId, chipId: planId });
+    trackChipSelected(planId, planItems(plan), 'plan');
+  };
+
+  const onAddAll = (plan: Plan) => {
+    const lines = addAllLines(plan);
+    callbacks?.onAddAll?.({
+      podId: podData.id,
+      resultId,
+      planId: plan.id,
+      ctaId: plan.addAllId,
+      lines: lines.map(({ itemId, variationId, qty, item }) => ({
+        itemId,
+        variationId: variationId ?? item?.variationId,
+        qty,
+        item,
+      })),
+    });
+    trackAddAll(plan, lines);
+  };
 
   const onChipClick = (chipId: string) => {
     if (chipId === selectedChipId) {
@@ -113,7 +154,7 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
       return;
     }
 
-    const chip = agentic?.chips.find(({ id }) => id === chipId);
+    const chip = chipBlock?.chips.find(({ id }) => id === chipId);
     if (!chip) return;
 
     setSelected({ resultId, chipId });
@@ -136,19 +177,29 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
           podSubheader={selectedChip?.text ?? agentic?.text ?? podSubheader}
           componentOverrides={componentOverrides?.podHeader}
         />
-        {agentic && (
+        {chipBlock && (
           <AgenticChips
-            chips={agentic.chips}
+            chips={chipBlock.chips}
             activeChipId={selectedChipId}
             onChipClick={onChipClick}
             componentOverrides={componentOverrides?.chips}
           />
         )}
-        <Carousel
-          key={selectedChipId ?? ''}
-          items={items}
-          componentOverrides={componentOverrides?.carousel}
-        />
+        {planBlock && shownPlan ? (
+          <AgenticPlan
+            agentic={planBlock}
+            plan={shownPlan}
+            onPlanClick={onPlanClick}
+            onAddAll={onAddAll}
+            componentOverrides={componentOverrides?.plan}
+          />
+        ) : (
+          <Carousel
+            key={selectedChipId ?? ''}
+            items={items}
+            componentOverrides={componentOverrides?.carousel}
+          />
+        )}
       </RenderPropsWrapper>
     </div>
   );
@@ -198,6 +249,7 @@ export default function CioRecommendations(props: CioRecommendationsProps) {
 
 CioRecommendations.PodHeader = PodHeader;
 CioRecommendations.AgenticChips = AgenticChips;
+CioRecommendations.AgenticPlan = AgenticPlan;
 CioRecommendations.Carousel = Carousel;
 CioRecommendations.ProductCard = ProductCard;
 CioRecommendations.Loading = CioRecommendationsLoading;

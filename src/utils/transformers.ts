@@ -13,6 +13,10 @@ import {
   ItemFieldGetters,
   Agentic,
   AgenticChip,
+  AgenticConstraint,
+  AgenticPlan,
+  AgenticPlanLine,
+  AgenticPlans,
   RecommendationPageData,
 } from '../types';
 import { RENDERED_AGENTIC_TYPES } from '../constants';
@@ -141,6 +145,121 @@ function transformAgenticChip(chip: any, resolvableIds: Set<string>): AgenticChi
   };
 }
 
+function transformItemNotes(notes: any): Record<string, string> {
+  const itemNotes: Record<string, string> = {};
+  (Array.isArray(notes) ? notes : []).forEach((note: any) => {
+    if (isString(note?.item_id) && isString(note?.text) && !(note.item_id in itemNotes)) {
+      itemNotes[note.item_id] = note.text;
+    }
+  });
+
+  return itemNotes;
+}
+
+const isNumber = (value: unknown): value is number => typeof value === 'number';
+
+/**
+ * A plan this library can show, or null. A line with no `state` must resolve to a tile: "add all"
+ * can't add an item it has no data for, so a plan with an unresolvable required line is dropped
+ * (the server only sends whole plans; this guards a client that lost a tile). `seed` and
+ * `in_cart` lines aren't in the response and resolve to no tile.
+ */
+const optionalString = (value: unknown) => (isString(value) ? value : undefined);
+const optionalNumber = (value: unknown) => (isNumber(value) ? value : undefined);
+
+/** A line, or null when it has no tile to add; `seed` and `in_cart` lines need none */
+function transformAgenticPlanLine(line: any, tiles: Map<string, Item>): AgenticPlanLine | null {
+  const item = line.state ? undefined : tiles.get(line.item_id);
+  if (!line.state && !item) return null;
+
+  return {
+    itemId: line.item_id,
+    variationId: optionalString(line.variation_id),
+    qty: line.qty,
+    unit: optionalString(line.unit),
+    role: optionalString(line.role),
+    step: optionalNumber(line.step),
+    slot: optionalString(line.slot),
+    optional: line.optional === true || undefined,
+    note: optionalString(line.note),
+    state: optionalString(line.state),
+    item,
+  };
+}
+
+/**
+ * A plan this library can show, or null. "Add all" can't add an item it has no data for, so a
+ * plan with an unresolvable required line is dropped (the server only sends whole plans; this
+ * guards a client that lost a tile).
+ */
+function transformAgenticPlan(plan: any, tiles: Map<string, Item>): AgenticPlan | null {
+  if (!isString(plan?.id) || !isString(plan?.label) || !Array.isArray(plan?.lines)) return null;
+  if (!isString(plan.add_all?.id)) return null;
+  if (!plan.lines.every((line: any) => isString(line?.item_id) && isNumber(line?.qty))) {
+    return null;
+  }
+
+  const resolved = plan.lines.map((line: any) => transformAgenticPlanLine(line, tiles));
+  if (resolved.some((line: any, n: number) => line === null && !plan.lines[n].optional)) {
+    return null;
+  }
+
+  return {
+    id: plan.id,
+    label: plan.label,
+    title: optionalString(plan.title),
+    text: optionalString(plan.text),
+    servings: optionalNumber(plan.servings),
+    prepTimeMinutes: optionalNumber(plan.prep_time_minutes),
+    cookTimeMinutes: optionalNumber(plan.cook_time_minutes),
+    steps: Array.isArray(plan.steps) ? plan.steps.filter(isString) : [],
+    lines: resolved.filter((line: AgenticPlanLine | null): line is AgenticPlanLine => !!line),
+    addAllId: plan.add_all.id,
+  };
+}
+
+function transformAgenticPlans(
+  agentic: any,
+  shown: Array<Item>,
+  agenticResults: Array<Item>,
+  itemNotes: Record<string, string>,
+): AgenticPlans | undefined {
+  // first tile per id: a plan line names an item, and "add all" adds the line's variation
+  const tiles = new Map<string, Item>();
+  shown.forEach((tile) => {
+    if (!tiles.has(tile.id)) tiles.set(tile.id, tile);
+  });
+  const plans = (Array.isArray(agentic.plans) ? agentic.plans : [])
+    .map((plan: any) => transformAgenticPlan(plan, tiles))
+    .filter((plan: AgenticPlan | null): plan is AgenticPlan => plan !== null);
+  if (!plans.length) return undefined;
+
+  const constraints: Array<AgenticConstraint> = (
+    Array.isArray(agentic.constraints) ? agentic.constraints : []
+  )
+    .filter((c: any) => isString(c?.type) && isString(c?.text) && Array.isArray(c?.item_ids))
+    .map((c: any) => ({
+      id: isString(c.id) ? c.id : undefined,
+      type: c.type,
+      itemIds: c.item_ids.filter(isString),
+      text: c.text,
+    }));
+  const defaultPlanId = plans.some(({ id }: AgenticPlan) => id === agentic.default_plan_id)
+    ? agentic.default_plan_id
+    : undefined;
+
+  return {
+    type: agentic.type,
+    title: isString(agentic.title) ? agentic.title : undefined,
+    text: isString(agentic.text) ? agentic.text : undefined,
+    plans,
+    defaultPlanId,
+    constraints,
+    itemNotes,
+    results: agenticResults,
+  };
+}
+
 /**
  * Reads `response.agentic`. Returns undefined, so the pod renders classic, when the block is
  * missing, its `type` isn't one this library renders, or no chip survives.
@@ -159,17 +278,21 @@ export function transformAgentic(
     .map((result: ApiItem) => transformResultItem(result, options));
 
   const resolvableIds = new Set([...results, ...agenticResults].map(({ id }) => id));
+  const itemNotes = transformItemNotes(agentic.item_notes);
+
+  if (agentic.type === 'recipe' || agentic.type === 'routine') {
+    return transformAgenticPlans(
+      agentic,
+      [...results, ...agenticResults],
+      agenticResults,
+      itemNotes,
+    );
+  }
+
   const chips = (Array.isArray(agentic.chips) ? agentic.chips : [])
     .map((chip: any) => transformAgenticChip(chip, resolvableIds))
     .filter((chip: AgenticChip | null): chip is AgenticChip => chip !== null);
   if (!chips.length) return undefined;
-
-  const itemNotes: Record<string, string> = {};
-  (Array.isArray(agentic.item_notes) ? agentic.item_notes : []).forEach((note: any) => {
-    if (isString(note?.item_id) && isString(note?.text) && !(note.item_id in itemNotes)) {
-      itemNotes[note.item_id] = note.text;
-    }
-  });
 
   return {
     type: 'intent_groups',
