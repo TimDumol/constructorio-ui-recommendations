@@ -1,0 +1,119 @@
+{
+  "opt_in_value_count": {
+    "one_type": 6,
+    "planned_types": 30
+  },
+  "order": {
+    "ab": {
+      "title": "Worth a look before you buy",
+      "chips": [
+        "c_calls",
+        "c_travel",
+        "c_budget"
+      ],
+      "results": [
+        "jabra-evolve2-75",
+        "soundcore-space-one"
+      ]
+    },
+    "ba": {
+      "title": "For your work calls",
+      "chips": [
+        "c_calls",
+        "c_travel",
+        "c_budget"
+      ],
+      "results": [
+        "soundcore-space-one",
+        "jabra-evolve2-75"
+      ]
+    }
+  },
+  "relies_on_earlier": {
+    "relying_first": [
+      "bose-qc-ultra"
+    ],
+    "fa_first": [
+      "jabra-evolve2-75",
+      "bose-qc-ultra"
+    ]
+  },
+  "replace_selected": {
+    "selectedChipId": "c_calls",
+    "effect": "selected_chip_changed_under_shopper"
+  },
+  "past_four": [
+    "c_calls",
+    "c_travel",
+    "c3",
+    "c4",
+    "c5"
+  ],
+  "below_n": [
+    "bose-qc-ultra"
+  ],
+  "different_type": {
+    "effects": [
+      "rule2:type_intent_groups_replaced_by_routine"
+    ],
+    "selection": "selected_chip_vanished",
+    "renders": false
+  },
+  "title_only": {
+    "on_classic": [
+      "rule1:incomplete_fragment_dropped"
+    ],
+    "on_agentic": [
+      "rule3:title_replaced",
+      "rule3:text_replaced"
+    ]
+  },
+  "variation": [
+    "rule3:chip_c_calls_replaced",
+    "rule3:result_jabra-evolve2-75_skipped_known_id"
+  ],
+  "sibling_claimed": [
+    "soundcore-space-one"
+  ],
+  "unruled": [
+    "unruled_field:default_chip_id"
+  ],
+  "guards": {
+    "late": "past_deadline",
+    "navigated": "navigated",
+    "parent_replaced_by_refine": "parent_replaced",
+    "duplicate": "duplicate",
+    "literal_merge_after_deadline": true
+  },
+  "search_shape": {
+    "asaResultId": "asa-7d1e0c52",
+    "itemsResultId": "rex-91b4f0aa",
+    "title": "Best for long calls",
+    "text": "Clear mics and all-day comfort.",
+    "itemIds": [
+      "sony-wh-1000xm5",
+      "bose-qc-ultra",
+      "sennheiser-momentum-4"
+    ],
+    "choices": [
+      {
+        "label": "Sony",
+        "filter": {
+          "name": "brand",
+          "value": [
+            "Sony"
+          ]
+        }
+      },
+      {
+        "label": "Bose",
+        "filter": {
+          "name": "brand",
+          "value": [
+            "Bose"
+          ]
+        }
+      }
+    ]
+  }
+}

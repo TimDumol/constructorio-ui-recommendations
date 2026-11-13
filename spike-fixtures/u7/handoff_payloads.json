@@ -1,0 +1,98 @@
+{
+  "chat_ask_anything_no_input_with_context": {
+    "method": "POST",
+    "path": "/v1/agent_insights/chat",
+    "body": {
+      "page_context": {
+        "page_type": "pdp",
+        "item_id": "soundcore-space-q45",
+        "recommendations_context": {
+          "pod_id": "pdp_similar",
+          "result_id": "3f9c2a10-parent",
+          "cta_id": "c_calls"
+        }
+      },
+      "parameters": {
+        "domain": "assistant"
+      }
+    }
+  },
+  "chat_ask_anything_no_input_no_context": {
+    "method": "POST",
+    "path": "/v1/agent_insights/chat",
+    "body": {
+      "page_context": {
+        "page_type": "pdp",
+        "item_id": "soundcore-space-q45"
+      },
+      "parameters": {
+        "domain": "assistant"
+      }
+    }
+  },
+  "chat_ask_chip_label_no_context": {
+    "method": "POST",
+    "path": "/v1/agent_insights/chat",
+    "body": {
+      "shopper_input": "Which one is best for long calls?",
+      "page_context": {
+        "page_type": "pdp",
+        "item_id": "soundcore-space-q45"
+      },
+      "parameters": {
+        "domain": "assistant"
+      }
+    }
+  },
+  "chat_ask_chip_label_with_context": {
+    "method": "POST",
+    "path": "/v1/agent_insights/chat",
+    "body": {
+      "shopper_input": "Which one is best for long calls?",
+      "page_context": {
+        "page_type": "pdp",
+        "item_id": "soundcore-space-q45",
+        "recommendations_context": {
+          "pod_id": "pdp_similar",
+          "result_id": "3f9c2a10-parent",
+          "cta_id": "c_calls"
+        }
+      },
+      "parameters": {
+        "domain": "assistant"
+      }
+    }
+  },
+  "button_click_with_context": {
+    "mode": "chat",
+    "agent_domain": "assistant",
+    "page_type": "pdp",
+    "position_on_page": "recommendations_pod",
+    "pod_id": "pdp_similar",
+    "result_id": "3f9c2a10-parent",
+    "cta_id": "c_calls",
+    "item_id": "soundcore-space-q45"
+  },
+  "button_click_with_context_seed_item_ids": {
+    "mode": "chat",
+    "agent_domain": "assistant",
+    "page_type": "pdp",
+    "position_on_page": "recommendations_pod",
+    "pod_id": "pdp_similar",
+    "result_id": "3f9c2a10-parent",
+    "cta_id": "c_calls",
+    "seed_item_ids": [
+      "soundcore-space-q45"
+    ]
+  },
+  "button_click_entry_is_a_chip": {
+    "mode": "chat",
+    "agent_domain": "assistant",
+    "page_type": "pdp",
+    "position_on_page": "recommendations_pod",
+    "pod_id": "pdp_similar",
+    "result_id": "3f9c2a10-parent",
+    "cta_id": "c_open",
+    "item_id": "soundcore-space-q45"
+  }
+}

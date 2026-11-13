@@ -1,0 +1,32 @@
+{
+  "result_id": "asa-7d1e0c52",
+  "status": "complete",
+  "message": "For long calls, the XM5 and the Jabra lead on mic quality.",
+  "item_results": [
+    {
+      "result_id": "rex-91b4f0aa",
+      "title": "Best for long calls",
+      "text": "Clear mics and all-day comfort.",
+      "request": {
+        "type": "recommendations",
+        "params": { "pod_id": "similar_items", "num_results": 3, "item_id": "soundcore-space-q45" }
+      },
+      "response": {
+        "result_id": "rex-91b4f0aa",
+        "results": [
+          { "data": { "id": "sony-wh-1000xm5" }, "value": "WH-1000XM5", "is_slotted": false, "labels": {}, "matched_terms": [] },
+          { "data": { "id": "bose-qc-ultra" }, "value": "QuietComfort Ultra", "is_slotted": false, "labels": {}, "matched_terms": [] },
+          { "data": { "id": "sennheiser-momentum-4" }, "value": "Momentum 4 Wireless", "is_slotted": false, "labels": {}, "matched_terms": [] }
+        ]
+      }
+    }
+  ],
+  "follow_up_refinement": {
+    "question": "Where will you use them most?",
+    "options": ["Sony", "Bose"],
+    "choices": [
+      { "label": "Sony", "filter": { "name": "brand", "value": ["Sony"] } },
+      { "label": "Bose", "filter": { "name": "brand", "value": ["Bose"] } }
+    ]
+  }
+}
