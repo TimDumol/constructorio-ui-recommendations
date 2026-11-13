@@ -37,6 +37,7 @@ import useRecommendationEvents from '../../hooks/useRecommendationEvents';
 import useAgenticTracking, { AgenticTracker } from '../../hooks/useAgenticTracking';
 import AgenticChips, { AgenticChipsOverrides } from '../AgenticChips';
 import { applyItemNotes, getChipItems } from '../../utils/agentic';
+import AgenticOutfit, { lookItems } from '../AgenticOutfit';
 
 export interface CioRecommendationsRenderProps extends RecommendationsContextValue {
   /** The tiles shown: `results`, or the selected chip's tiles */
@@ -98,12 +99,21 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
   const selectedChipId = selectedChip?.id ?? null;
   const items = applyItemNotes(getChipItems(results, agentic, selectedChip), agentic);
 
-  const { trackChipSelected } = useAgenticTracking({
+  const outfit = agentic?.type === 'outfit' ? agentic : undefined;
+  const outfitTiles = outfit ? applyItemNotes([...results, ...outfit.results], outfit) : [];
+  const { trackChipSelected, trackCta, trackAddLook } = useAgenticTracking({
     mode: agenticTracking,
     tracker: cioClient?.tracker as unknown as AgenticTracker | undefined,
     container: containerElement,
     data,
     selectedChipId,
+    firstViewItems: outfit
+      ? lookItems(
+          outfit.looks.find(({ chipId }) => chipId === outfit.defaultChipId)!,
+          outfitTiles,
+          {},
+        )
+      : undefined,
   });
 
   const onChipClick = (chipId: string) => {
@@ -131,24 +141,43 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
       <RenderPropsWrapper
         props={{ items, agentic, selectedChipId, onChipClick, ...context }}
         override={children || componentOverrides?.reactNode}>
-        <PodHeader
-          podHeader={agentic?.title ?? displayName}
-          podSubheader={selectedChip?.text ?? agentic?.text ?? podSubheader}
-          componentOverrides={componentOverrides?.podHeader}
-        />
-        {agentic && (
-          <AgenticChips
-            chips={agentic.chips}
-            activeChipId={selectedChipId}
-            onChipClick={onChipClick}
-            componentOverrides={componentOverrides?.chips}
-          />
+        {outfit ? (
+          <>
+            <PodHeader
+              podHeader={outfit.title ?? displayName}
+              podSubheader={outfit.text ?? podSubheader}
+              componentOverrides={componentOverrides?.podHeader}
+            />
+            <AgenticOutfit
+              agentic={outfit}
+              tiles={outfitTiles}
+              onOccasion={(chipId, shown) => trackChipSelected(chipId, shown)}
+              onSwap={(slotId) => trackCta(slotId, 'swap')}
+              onAddLook={(look, toBuy) => trackAddLook(look.addId, toBuy)}
+            />
+          </>
+        ) : (
+          <>
+            <PodHeader
+              podHeader={agentic?.title ?? displayName}
+              podSubheader={selectedChip?.text ?? agentic?.text ?? podSubheader}
+              componentOverrides={componentOverrides?.podHeader}
+            />
+            {agentic && (
+              <AgenticChips
+                chips={agentic.chips}
+                activeChipId={selectedChipId}
+                onChipClick={onChipClick}
+                componentOverrides={componentOverrides?.chips}
+              />
+            )}
+            <Carousel
+              key={selectedChipId ?? ''}
+              items={items}
+              componentOverrides={componentOverrides?.carousel}
+            />
+          </>
         )}
-        <Carousel
-          key={selectedChipId ?? ''}
-          items={items}
-          componentOverrides={componentOverrides?.carousel}
-        />
       </RenderPropsWrapper>
     </div>
   );

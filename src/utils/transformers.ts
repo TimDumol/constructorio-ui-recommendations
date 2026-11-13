@@ -13,6 +13,9 @@ import {
   ItemFieldGetters,
   Agentic,
   AgenticChip,
+  AgenticLook,
+  AgenticOutfit,
+  AgenticSlot,
   RecommendationPageData,
 } from '../types';
 import { RENDERED_AGENTIC_TYPES } from '../constants';
@@ -142,6 +145,60 @@ function transformAgenticChip(chip: any, resolvableIds: Set<string>): AgenticChi
 }
 
 /**
+ * `outfit`: a look per chip. A slot keeps its resolvable ids, shown one first; a look with an empty
+ * slot is dropped with its chip, since a look missing a piece isn't a look.
+ */
+function transformOutfit(
+  agentic: any,
+  parsed: {
+    chips: Array<AgenticChip>;
+    itemNotes: Record<string, string>;
+    results: Array<Item>;
+    resolvableIds: Set<string>;
+  },
+): AgenticOutfit | undefined {
+  const { chips, itemNotes, results, resolvableIds } = parsed;
+  const looks: Array<AgenticLook> = [];
+  (Array.isArray(agentic.looks) ? agentic.looks : []).forEach((look: any) => {
+    if (!isString(look?.chip_id) || !isString(look?.add_id) || !Array.isArray(look?.slots)) return;
+    if (!chips.some(({ id }) => id === look.chip_id)) return;
+    const slots: Array<AgenticSlot> = look.slots
+      .filter(
+        (slot: any) => isString(slot?.id) && isString(slot?.label) && Array.isArray(slot?.item_ids),
+      )
+      .map((slot: any) => ({
+        id: slot.id,
+        label: slot.label,
+        itemIds: [...new Set<string>(slot.item_ids.filter(isString))].filter((id) =>
+          resolvableIds.has(id),
+        ),
+      }));
+    if (!slots.length || slots.some(({ itemIds }) => !itemIds.length)) return;
+    looks.push({ chipId: look.chip_id, addId: look.add_id, slots });
+  });
+  const lookChips = chips.filter(({ id }) => looks.some(({ chipId }) => chipId === id));
+  if (!lookChips.length) return undefined;
+
+  const defaultChipId = lookChips.some(({ id }) => id === agentic.default_chip_id)
+    ? agentic.default_chip_id
+    : lookChips[0].id;
+
+  return {
+    type: 'outfit',
+    title: isString(agentic.title) ? agentic.title : undefined,
+    text: isString(agentic.text) ? agentic.text : undefined,
+    chips: lookChips,
+    looks,
+    defaultChipId,
+    ownedItemIds: (Array.isArray(agentic.owned_item_ids) ? agentic.owned_item_ids : []).filter(
+      (id: unknown) => isString(id) && resolvableIds.has(id),
+    ),
+    itemNotes,
+    results,
+  };
+}
+
+/**
  * Reads `response.agentic`. Returns undefined, so the pod renders classic, when the block is
  * missing, its `type` isn't one this library renders, or no chip survives.
  * Reserved fields (`default_chip_id`, `chips[].action`) and unknown fields are ignored.
@@ -170,6 +227,10 @@ export function transformAgentic(
       itemNotes[note.item_id] = note.text;
     }
   });
+
+  if (agentic.type === 'outfit') {
+    return transformOutfit(agentic, { chips, itemNotes, results: agenticResults, resolvableIds });
+  }
 
   return {
     type: 'intent_groups',

@@ -10,6 +10,7 @@ export interface AgenticTracker {
   trackRecommendationView: (parameters: Record<string, any>) => true | Error;
   trackRecommendationClick: (parameters: Record<string, any>) => true | Error;
   trackRecommendationCtaClick?: (parameters: Record<string, any>) => true | Error;
+  trackConversion?: (term: string | undefined, parameters: Record<string, any>) => true | Error;
 }
 
 const ITEM_SELECTOR = '[data-cnstrc-item-id]';
@@ -41,12 +42,15 @@ export default function useAgenticTracking({
   container,
   data,
   selectedChipId,
+  firstViewItems,
 }: {
   mode: AgenticTrackingMode;
   tracker: AgenticTracker | undefined;
   container: HTMLElement | null;
   data: RecommendationsData;
   selectedChipId: string | null;
+  /** What first paint shows when it isn't `results`: an outfit's default look */
+  firstViewItems?: Array<Item>;
 }) {
   const enabled = mode === 'client' && !!tracker;
   const selectedChipRef = useRef(selectedChipId);
@@ -58,13 +62,17 @@ export default function useAgenticTracking({
     viewedResultId.current = data.resultId;
 
     const { results, totalNumResults } = data.response;
+    // The arm comparison counts views without ctaId. An outfit's first paint is a look, not
+    // `results`, so this view lists the look's pieces: not comparable with the classic arm's.
+    const shown = firstViewItems ?? results;
     tracker!.trackRecommendationView({
       ...podParameters(data),
       url: window.location.href,
-      numResultsViewed: results.length,
-      resultCount: totalNumResults,
-      items: viewedItems(results),
+      numResultsViewed: shown.length,
+      resultCount: firstViewItems ? shown.length : totalNumResults,
+      items: viewedItems(shown),
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, tracker, data]);
 
   useEffect(() => {
@@ -118,5 +126,45 @@ export default function useAgenticTracking({
     [enabled, tracker, data],
   );
 
-  return { trackChipSelected };
+  const hasCtaClick = () => enabled && typeof tracker!.trackRecommendationCtaClick === 'function';
+
+  /** A CTA other than a chip: an outfit's swap or "add the look" */
+  const trackCta = useCallback(
+    (ctaId: string, ctaType: string) => {
+      if (!hasCtaClick()) return;
+      tracker!.trackRecommendationCtaClick!({ ...podParameters(data), ctaId, ctaType });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [enabled, tracker, data],
+  );
+
+  /**
+   * "Add the look": one add-to-cart per piece. The events service rejects pod_id, result_id and
+   * cta_id on conversions, and there is no preceding click on these pieces to credit them through,
+   * so the add-to-carts carry nothing that ties them to the pod.
+   */
+  const trackAddLook = useCallback(
+    (addId: string, items: Array<Item>) => {
+      if (!hasCtaClick()) return;
+      tracker!.trackRecommendationCtaClick!({
+        ...podParameters(data),
+        ctaId: addId,
+        ctaType: 'add_all',
+      });
+      items.forEach((item) =>
+        tracker!.trackConversion?.(undefined, {
+          itemId: item.id,
+          variationId: item.variationId,
+          itemName: item.name,
+          revenue: item.price,
+          type: 'add_to_cart',
+          section: podParameters(data).section,
+        }),
+      );
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [enabled, tracker, data],
+  );
+
+  return { trackChipSelected, trackCta, trackAddLook };
 }

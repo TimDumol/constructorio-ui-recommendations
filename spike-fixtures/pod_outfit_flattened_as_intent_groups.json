@@ -1,0 +1,237 @@
+{
+  "request": {
+    "num_results": 5,
+    "item_id": "nw-sweater",
+    "pod_id": "pdp_outfit",
+    "filters": {},
+    "fmt_options": {
+      "agentic_types": [
+        "intent_groups"
+      ]
+    }
+  },
+  "response": {
+    "pod": {
+      "id": "pdp_outfit",
+      "display_name": "Complete the look"
+    },
+    "results": [
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "nw-poplin",
+          "url": "https://shop.example.com/p/nw-poplin",
+          "image_url": "https://cdn.example.com/img/nw-poplin.jpg",
+          "price": 59
+        },
+        "value": "Light-blue poplin shirt",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "complementary_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "nw-greytr",
+          "url": "https://shop.example.com/p/nw-greytr",
+          "image_url": "https://cdn.example.com/img/nw-greytr.jpg",
+          "price": 99
+        },
+        "value": "Grey wool trousers",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "complementary_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "nw-sneakers",
+          "url": "https://shop.example.com/p/nw-sneakers",
+          "image_url": "https://cdn.example.com/img/nw-sneakers.jpg",
+          "price": 95
+        },
+        "value": "White leather sneakers",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "complementary_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "nw-jeans",
+          "url": "https://shop.example.com/p/nw-jeans",
+          "image_url": "https://cdn.example.com/img/nw-jeans.jpg",
+          "price": 79
+        },
+        "value": "Dark-wash jeans",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "complementary_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "nw-belt",
+          "url": "https://shop.example.com/p/nw-belt",
+          "image_url": "https://cdn.example.com/img/nw-belt.jpg",
+          "price": 45
+        },
+        "value": "Brown leather belt",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "complementary_items"
+        }
+      }
+    ],
+    "total_num_results": 5,
+    "agentic": {
+      "type": "intent_groups",
+      "title": "Ways to wear it",
+      "text": "Whole looks built around this sweater.",
+      "chips": [
+        {
+          "id": "o_closet",
+          "label": "With your closet",
+          "text": "Built around pieces you already own.",
+          "item_ids": [
+            "nw-oxford",
+            "nw-jeans",
+            "nw-chelsea"
+          ]
+        },
+        {
+          "id": "o_fall",
+          "label": "The Fall Look",
+          "text": "From the Fall campaign photo.",
+          "item_ids": [
+            "nw-coat",
+            "nw-greytr",
+            "nw-loafers"
+          ]
+        },
+        {
+          "id": "o_dress",
+          "label": "Dress it up",
+          "text": "Navy and grey keep it sharp for dinner.",
+          "item_ids": [
+            "nw-greytr",
+            "nw-chelsea",
+            "nw-belt"
+          ]
+        },
+        {
+          "id": "o_weekend",
+          "label": "Weekend",
+          "text": "Easy layers for a Saturday.",
+          "item_ids": [
+            "nw-jeans",
+            "nw-sneakers",
+            "nw-tote"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "nw-oxford",
+            "url": "https://shop.example.com/p/nw-oxford",
+            "image_url": "https://cdn.example.com/img/nw-oxford.jpg",
+            "price": 69
+          },
+          "value": "White Oxford shirt",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "complementary_items"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "nw-charcoal",
+            "url": "https://shop.example.com/p/nw-charcoal",
+            "image_url": "https://cdn.example.com/img/nw-charcoal.jpg",
+            "price": 109
+          },
+          "value": "Charcoal tailored trousers",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "complementary_items"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "nw-chelsea",
+            "url": "https://shop.example.com/p/nw-chelsea",
+            "image_url": "https://cdn.example.com/img/nw-chelsea.jpg",
+            "price": 149
+          },
+          "value": "Suede Chelsea boots",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "complementary_items"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "nw-coat",
+            "url": "https://shop.example.com/p/nw-coat",
+            "image_url": "https://cdn.example.com/img/nw-coat.jpg",
+            "price": 229
+          },
+          "value": "Camel wool coat",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "complementary_items"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "nw-loafers",
+            "url": "https://shop.example.com/p/nw-loafers",
+            "image_url": "https://cdn.example.com/img/nw-loafers.jpg",
+            "price": 129
+          },
+          "value": "Brown suede loafers",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "complementary_items"
+          }
+        },
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "nw-tote",
+            "url": "https://shop.example.com/p/nw-tote",
+            "image_url": "https://cdn.example.com/img/nw-tote.jpg",
+            "price": 35
+          },
+          "value": "Canvas tote",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "complementary_items"
+          }
+        }
+      ]
+    }
+  },
+  "result_id": "8d21dddd-0000-4000-8000-0000000000u5"
+}

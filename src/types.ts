@@ -90,8 +90,33 @@ export interface AgenticIntentGroups extends AgenticBase {
   itemNotes: Record<string, string>;
 }
 
+export interface AgenticSlot {
+  /** CTA id of the slot's swap control */
+  id: string;
+  label: string;
+  /** The shown item first, then its swaps; unresolvable ids already dropped */
+  itemIds: Array<string>;
+}
+
+export interface AgenticLook {
+  chipId: string;
+  /** CTA id of "add the look" */
+  addId: string;
+  slots: Array<AgenticSlot>;
+}
+
+/** `agentic.type = outfit`: chips are occasions, each with a look of slots */
+export interface AgenticOutfit extends AgenticBase {
+  type: 'outfit';
+  chips: Array<AgenticChip>;
+  looks: Array<AgenticLook>;
+  defaultChipId: string;
+  ownedItemIds: Array<string>;
+  itemNotes: Record<string, string>;
+}
+
 /** The `agentic` block, narrowed to a type this library renders */
-export type Agentic = AgenticIntentGroups;
+export type Agentic = AgenticIntentGroups | AgenticOutfit;
 
 /** An event the library emits for the pod's `agentic` module */
 export type AgenticTrackingMode = 'beacon' | 'client';
