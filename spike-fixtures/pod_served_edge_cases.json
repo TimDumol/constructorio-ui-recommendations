@@ -1,0 +1,156 @@
+{
+  "request": {
+    "num_results": 5,
+    "item_id": "birkenstock-arizona",
+    "pod_id": "pdp_alternatives",
+    "filters": {},
+    "fmt_options": {
+      "agentic_types": [
+        "intent_groups"
+      ]
+    }
+  },
+  "response": {
+    "pod": {
+      "id": "pdp_alternatives",
+      "display_name": "You may also like"
+    },
+    "results": [
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "birkenstock-boston",
+          "url": "https://shop.example.com/p/birkenstock-boston",
+          "image_url": "https://cdn.example.com/img/boston-taupe.jpg",
+          "price": 99.0,
+          "variation_id": "boston-taupe"
+        },
+        "value": "Boston",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "alternative_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "birkenstock-boston",
+          "url": "https://shop.example.com/p/birkenstock-boston",
+          "image_url": "https://cdn.example.com/img/boston-black.jpg",
+          "price": 99.0,
+          "variation_id": "boston-black"
+        },
+        "value": "Boston",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "alternative_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "birkenstock-mayari",
+          "url": "https://shop.example.com/p/birkenstock-mayari",
+          "image_url": "https://cdn.example.com/img/birkenstock-mayari.jpg",
+          "price": 99.0
+        },
+        "value": "Mayari",
+        "is_slotted": false,
+        "labels": {
+          "sl_campaign_id": "cmp_1",
+          "sl_campaign_owner": "Birkenstock"
+        },
+        "strategy": {
+          "id": "alternative_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "birkenstock-kyoto",
+          "url": "https://shop.example.com/p/birkenstock-kyoto",
+          "image_url": "https://cdn.example.com/img/birkenstock-kyoto.jpg",
+          "price": 99.0
+        },
+        "value": "Kyoto",
+        "is_slotted": true,
+        "labels": {},
+        "strategy": {
+          "id": "alternative_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "birkenstock-gizeh",
+          "url": "https://shop.example.com/p/birkenstock-gizeh",
+          "image_url": "https://cdn.example.com/img/birkenstock-gizeh.jpg",
+          "price": 99.0
+        },
+        "value": "Gizeh",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "alternative_items"
+        }
+      }
+    ],
+    "total_num_results": 5,
+    "agentic": {
+      "type": "intent_groups",
+      "title": "Other ways to go",
+      "text": "Same easy slip-on, different strengths.",
+      "chips": [
+        {
+          "id": "c_classic",
+          "label": "Classic cork",
+          "text": "The cork footbed, two ways.",
+          "item_ids": [
+            "birkenstock-boston",
+            "birkenstock-gizeh",
+            "birkenstock-boston"
+          ]
+        },
+        {
+          "id": "c_dressier",
+          "label": "Dressier",
+          "item_ids": [
+            "birkenstock-madrid-bf",
+            "birkenstock-gone",
+            "birkenstock-gizeh"
+          ]
+        }
+      ],
+      "item_notes": [
+        {
+          "item_id": "birkenstock-boston",
+          "text": "Closed toe for cooler days."
+        },
+        {
+          "item_id": "birkenstock-madrid-bf",
+          "text": "One strap, narrower look."
+        }
+      ],
+      "results": [
+        {
+          "matched_terms": [],
+          "data": {
+            "id": "birkenstock-madrid-bf",
+            "url": "https://shop.example.com/p/birkenstock-madrid-bf",
+            "image_url": "https://cdn.example.com/img/birkenstock-madrid-bf.jpg",
+            "price": 99.0
+          },
+          "value": "Madrid",
+          "is_slotted": false,
+          "labels": {},
+          "strategy": {
+            "id": "alternative_items"
+          }
+        }
+      ]
+    }
+  },
+  "result_id": "3f9c2a10-0000-4000-8000-000000000001"
+}

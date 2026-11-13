@@ -40,6 +40,9 @@ export interface Item {
 
   // Remaining unmapped metadata fields
   data: Record<string, any>;
+
+  /** The item's `agentic.item_notes` text, when the pod sent one */
+  agenticNote?: string;
 }
 
 export interface Variation
@@ -65,17 +68,33 @@ export interface ApiPod extends Omit<Pod, 'displayName'> {
 export interface AgenticChip {
   id: string;
   label: string;
+  /** Replaces `agentic.text` while the chip is selected */
+  text?: string;
+  /** Distinct ids in chip order. Unresolvable ids are already dropped */
   itemIds: Array<string>;
 }
 
-export interface Agentic {
+/** Fields every `agentic.type` carries */
+export interface AgenticBase {
   type: string;
   title?: string;
-  message?: string;
-  chips: Array<AgenticChip>;
+  text?: string;
   /** Chip items that are not in `results` */
   results: Array<Item>;
 }
+
+export interface AgenticIntentGroups extends AgenticBase {
+  type: 'intent_groups';
+  chips: Array<AgenticChip>;
+  /** Plain-text reason per item id */
+  itemNotes: Record<string, string>;
+}
+
+/** The `agentic` block, narrowed to a type this library renders */
+export type Agentic = AgenticIntentGroups;
+
+/** An event the library emits for the pod's `agentic` module */
+export type AgenticTrackingMode = 'beacon' | 'client';
 
 export interface RecommendationsResponseModel extends Record<string, any> {
   results: Array<Item>;
@@ -172,7 +191,7 @@ export interface RecommendationsContextValue {
   parameters?: RecommendationsParameters;
   itemFieldGetters: ItemFieldGetters;
   callbacks?: Callbacks;
-  agenticTypes?: Array<string>;
+  agenticTracking?: AgenticTrackingMode;
 }
 
 /**
@@ -207,9 +226,14 @@ export interface CioRecommendationsProviderProps {
   itemFieldGetters?: Partial<ItemFieldGetters>;
   callbacks?: Callbacks;
   /**
-   * Opt in to agentic content, such as `['intent_groups']`. Sent as `fmt_options[agentic_types]`.
+   * Who sends the recommendation events that carry `cta_id`.
+   * - `beacon` (default): the library only sets `data-cnstrc-cta-id` on the pod container while a
+   *   chip is selected, for a beacon that reads it.
+   * - `client`: the library sends every recommendation view and click for its pods, and the CTA
+   *   click event, through `cioClient.tracker`. Pass a `cioClient` created with
+   *   `sendTrackingEvents: true`, and don't also track these pods with the beacon.
    */
-  agenticTypes?: Array<string>;
+  agenticTracking?: AgenticTrackingMode;
 }
 
 export interface SwatchItem {

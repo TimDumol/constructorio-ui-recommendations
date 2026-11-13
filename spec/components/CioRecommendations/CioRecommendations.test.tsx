@@ -308,7 +308,10 @@ describe('CioRecommendations', () => {
       );
 
       await waitFor(() => {
-        expect(mockGetRecommendations).toHaveBeenCalledWith(DEMO_POD_ID, customParameters);
+        expect(mockGetRecommendations).toHaveBeenCalledWith(DEMO_POD_ID, {
+          ...customParameters,
+          fmtOptions: { agentic_types: ['intent_groups'] },
+        });
       });
     });
 

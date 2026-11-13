@@ -18,7 +18,7 @@ export default function CioRecommendationsProvider(
     parameters,
     itemFieldGetters,
     callbacks,
-    agenticTypes,
+    agenticTracking,
   } = props;
 
   const [cioClientOptions, setCioClientOptions] = useState(customCioClientOptions);
@@ -34,7 +34,7 @@ export default function CioRecommendationsProvider(
       parameters,
       itemFieldGetters: { ...defaultGetters, ...itemFieldGetters },
       callbacks,
-      agenticTypes,
+      agenticTracking,
     }),
     [
       cioClient,
@@ -44,7 +44,7 @@ export default function CioRecommendationsProvider(
       parameters,
       itemFieldGetters,
       callbacks,
-      agenticTypes,
+      agenticTracking,
     ],
   );
 

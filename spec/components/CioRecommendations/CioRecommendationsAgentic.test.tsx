@@ -1,192 +1,305 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import CioRecommendations from '../../../src/components/CioRecommendations';
-import { transformAgentic } from '../../../src/utils/transformers';
+import CioRecommendationsPage from '../../../src/components/CioRecommendationsPage';
 import { DEMO_API_KEY } from '../../../src/constants';
 
-jest.mock('@constructor-io/constructorio-ui-components', () => ({
-  ...jest.requireActual('@constructor-io/constructorio-ui-components'),
-  Carousel: ({ items }: any) => (
-    <ul data-testid='mock-carousel'>
-      {items.map((item: any) => (
-        <li key={item.id} data-cnstrc-item-id={item.id}>
-          {item.name}
-        </li>
-      ))}
-    </ul>
-  ),
-}));
+const fixture = (name: string) =>
+  JSON.parse(JSON.stringify(require(`../../../spike-fixtures/${name}.json`))); // eslint-disable-line
+
+jest.mock('@constructor-io/constructorio-ui-components', () => {
+  const actual = jest.requireActual('@constructor-io/constructorio-ui-components');
+
+  return {
+    ...actual,
+    Carousel: ({ items }: any) => (
+      <ul data-testid='mock-carousel'>
+        {items.map((item: any, index: number) => (
+          // eslint-disable-next-line react/no-array-index-key
+          <li key={index} data-cnstrc-item-id={item.id} data-variation-id={item.variationId}>
+            <button
+              type='button'
+              onClick={(e) =>
+                actual.dispatchCioEvent(
+                  actual.CIO_EVENTS.productCard.click,
+                  { product: item },
+                  e.currentTarget,
+                )
+              }>
+              {item.name}
+            </button>
+            {item.description && <p>{item.description}</p>}
+          </li>
+        ))}
+      </ul>
+    ),
+  };
+});
 
 const mockGetRecommendations = jest.fn();
+const mockGetRecommendationPage = jest.fn();
+const mockTracker = {
+  trackRecommendationView: jest.fn(),
+  trackRecommendationClick: jest.fn(),
+  trackRecommendationCtaClick: jest.fn(),
+};
 
 jest.mock('@constructor-io/constructorio-client-javascript', () =>
   jest.fn().mockImplementation(() => ({
-    recommendations: { getRecommendations: mockGetRecommendations },
+    recommendations: {
+      getRecommendations: mockGetRecommendations,
+      getRecommendationPage: mockGetRecommendationPage,
+    },
+    tracker: mockTracker,
   })),
 );
 
-const apiItem = (id: string) => ({
-  value: `Product ${id}`,
-  data: { id, url: `https://example.com/${id}`, image_url: `https://example.com/${id}.jpg` },
-  matched_terms: [],
-  is_slotted: false,
-  labels: {},
-  strategy: { id: 'complementary' },
-  result_id: 'rid-1',
-});
+const tiles = () =>
+  within(screen.getByTestId('mock-carousel'))
+    .getAllByRole('listitem')
+    .map((li) => [li.getAttribute('data-cnstrc-item-id'), li.getAttribute('data-variation-id')]);
+const tileIds = () => tiles().map(([id]) => id);
+const chip = (label: string) => screen.getByRole('button', { name: label });
 
-const agenticBlock = {
-  type: 'intent_groups',
-  title: 'Pair it',
-  message: 'Pick one.',
-  follow_up_refinement: {
-    options: ['What to wear', 'Carry it'],
-    choices: [
-      { id: 'c_wear', label: 'What to wear', item_ids: ['p2', 'p3'] },
-      { id: 'c_carry', label: 'Carry it', item_ids: ['p3', 'gone'] },
-    ],
-  },
-  results: [apiItem('p3')],
-};
+async function renderPod(name: string, props: Record<string, any> = {}) {
+  mockGetRecommendations.mockResolvedValue(fixture(name));
+  const view = render(<CioRecommendations apiKey={DEMO_API_KEY} podId='pdp_alternatives' {...props} />);
+  await screen.findByTestId('mock-carousel');
 
-const agenticResponse = {
-  request: { pod_id: 'pdp_pod', item_id: 'seed' },
-  response: {
-    results: [apiItem('p1'), apiItem('p2')],
-    total_num_results: 2,
-    pod: { id: 'pdp_pod', display_name: 'You may also like' },
-    agentic: agenticBlock,
-  },
-  result_id: 'rid-1',
-};
+  return view;
+}
 
-const carouselIds = () =>
-  Array.from(screen.getByTestId('mock-carousel').querySelectorAll('li')).map((li) =>
-    li.getAttribute('data-cnstrc-item-id'),
-  );
-
-describe('transformAgentic', () => {
-  it('maps chips and runs delta items through the item transformer', () => {
-    const agentic = transformAgentic(agenticBlock);
-
-    expect(agentic?.title).toBe('Pair it');
-    expect(agentic?.chips).toEqual([
-      { id: 'c_wear', label: 'What to wear', itemIds: ['p2', 'p3'] },
-      { id: 'c_carry', label: 'Carry it', itemIds: ['p3', 'gone'] },
-    ]);
-    expect(agentic?.results[0]).toMatchObject({
-      id: 'p3',
-      name: 'Product p3',
-      strategyId: 'complementary',
-    });
-  });
-
-  it('drops a block without usable chips', () => {
-    expect(transformAgentic(undefined)).toBeUndefined();
-    expect(transformAgentic({ type: 'intent_groups', results: 'x' })).toBeUndefined();
-    expect(
-      transformAgentic({ type: 'intent_groups', follow_up_refinement: { choices: [{ id: 1 }] } }),
-    ).toBeUndefined();
-  });
-});
-
-describe('CioRecommendations with agentic content', () => {
+describe('CioRecommendations agentic intent_groups (RFC rev 45)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetRecommendations.mockResolvedValue(agenticResponse);
   });
 
-  it('sends agentic_types only when opted in, keeping the caller fmtOptions', async () => {
-    const parameters = { itemIds: 'seed', fmtOptions: { fields: ['id'] } };
-    const { rerender } = render(
-      <CioRecommendations apiKey={DEMO_API_KEY} podId='pdp_pod' parameters={parameters} />,
-    );
-    await waitFor(() => expect(mockGetRecommendations).toHaveBeenCalledTimes(1));
-    expect(mockGetRecommendations).toHaveBeenLastCalledWith('pdp_pod', parameters);
+  it('opts in with the types the library renders, replacing an integrator-set list', async () => {
+    await renderPod('pod_served', {
+      parameters: { numResults: 4, fmtOptions: { fields: ['id'], agentic_types: ['compare'] } },
+    });
 
-    rerender(
-      <CioRecommendations
-        apiKey={DEMO_API_KEY}
-        podId='pdp_pod'
-        parameters={parameters}
-        agenticTypes={['intent_groups']}
-      />,
-    );
-    await waitFor(() => expect(mockGetRecommendations).toHaveBeenCalledTimes(2));
-    expect(mockGetRecommendations).toHaveBeenLastCalledWith('pdp_pod', {
-      itemIds: 'seed',
+    expect(mockGetRecommendations).toHaveBeenCalledWith('pdp_alternatives', {
+      numResults: 4,
       fmtOptions: { fields: ['id'], agentic_types: ['intent_groups'] },
     });
   });
 
-  it('renders the agentic title and chips, and a chip filters the carousel locally', async () => {
-    render(
-      <CioRecommendations apiKey={DEMO_API_KEY} podId='pdp_pod' agenticTypes={['intent_groups']} />,
-    );
+  it('first renders the results in order with no chip selected, title and text replacing the pod copy', async () => {
+    const { container } = await renderPod('pod_served', { podSubheader: 'Integrator subheader' });
 
-    await waitFor(() => expect(screen.getByText('Pair it')).toBeInTheDocument());
-    expect(screen.getByText('Pick one.')).toBeInTheDocument();
-    expect(carouselIds()).toEqual(['p1', 'p2']);
-
-    fireEvent.click(screen.getByRole('button', { name: 'What to wear' }));
-    // p3 is a delta item: in the chip but not in the pod's results
-    expect(carouselIds()).toEqual(['p2', 'p3']);
-    expect(screen.getByRole('button', { name: 'What to wear' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-
-    // `gone` is in the chip but in neither list, so it is skipped
-    fireEvent.click(screen.getByRole('button', { name: 'Carry it' }));
-    expect(carouselIds()).toEqual(['p3']);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Carry it' }));
-    expect(carouselIds()).toEqual(['p1', 'p2']);
-    expect(mockGetRecommendations).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Other ways to go')).toBeInTheDocument();
+    expect(screen.queryByText('You may also like')).not.toBeInTheDocument();
+    expect(screen.getByText('Same easy slip-on, different strengths.')).toBeInTheDocument();
+    expect(tileIds()).toEqual([
+      'birkenstock-boston',
+      'birkenstock-arizona-eva',
+      'birkenstock-gizeh',
+      'birkenstock-milano',
+    ]);
+    expect(chip('Dressier')).toHaveAttribute('aria-pressed', 'false');
+    expect(chip('For water')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('Waterproof EVA with the same footbed.')).toBeInTheDocument();
+    expect(container.querySelector('[data-cnstrc-cta-id]')).toBeNull();
   });
 
-  it('renders delta items inside the pod tracking container', async () => {
+  it('shows a chip in chip order from results and agentic.results; single select; reselect clears', async () => {
+    const { container } = await renderPod('pod_served');
+
+    fireEvent.click(chip('Dressier'));
+    // Madrid is only in agentic.results
+    expect(tileIds()).toEqual(['birkenstock-madrid-bf', 'birkenstock-gizeh']);
+    expect(chip('Dressier')).toHaveAttribute('aria-pressed', 'true');
+    expect(container.querySelector('.cio-recommendations')).toHaveAttribute(
+      'data-cnstrc-cta-id',
+      'c_dressier',
+    );
+
+    fireEvent.click(chip('For water'));
+    expect(tileIds()).toEqual(['birkenstock-arizona-eva', 'birkenstock-boston']);
+    expect(chip('Dressier')).toHaveAttribute('aria-pressed', 'false');
+    // The note shows wherever the item shows
+    expect(screen.getByText('Waterproof EVA with the same footbed.')).toBeInTheDocument();
+
+    fireEvent.click(chip('For water'));
+    expect(tileIds()).toHaveLength(4);
+    expect(container.querySelector('[data-cnstrc-cta-id]')).toBeNull();
+  });
+
+  it('never collapses variations sharing an id, skips unresolvable ids, keeps sponsored tiles in place, hides slotted ones', async () => {
+    await renderPod('pod_served_edge_cases');
+
+    fireEvent.click(chip('Classic cork'));
+    // Both Boston variations; the repeated id adds nothing; the sponsored Mayari keeps index 2;
+    // the slotted Kyoto is not in the chip, so it is hidden
+    expect(tiles()).toEqual([
+      ['birkenstock-boston', 'boston-taupe'],
+      ['birkenstock-boston', 'boston-black'],
+      ['birkenstock-mayari', null],
+      ['birkenstock-gizeh', null],
+    ]);
+    expect(screen.getByText('The cork footbed, two ways.')).toBeInTheDocument();
+    expect(screen.queryByText('Same easy slip-on, different strengths.')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Closed toe for cooler days.')).toHaveLength(2);
+
+    fireEvent.click(chip('Dressier'));
+    expect(tileIds()).toEqual(['birkenstock-madrid-bf', 'birkenstock-gizeh', 'birkenstock-mayari']);
+  });
+
+  it.each(['pod_unknown_type', 'pod_classic_arm', 'pod_fallback_thin_after_dedup'])(
+    '%s renders classic',
+    async (name) => {
+      await renderPod(name);
+
+      expect(screen.getByText('You may also like')).toBeInTheDocument();
+      expect(screen.queryByRole('group')).not.toBeInTheDocument();
+      expect(tileIds()).toHaveLength(4);
+    },
+  );
+
+  it('ignores unknown fields', async () => {
+    await renderPod('pod_unknown_fields');
+
+    expect(screen.getByText('Other ways to go')).toBeInTheDocument();
+    fireEvent.click(chip('Dressier'));
+    expect(tileIds()).toEqual(['birkenstock-madrid-bf', 'birkenstock-gizeh']);
+  });
+
+  it('ignores default_chip_id and drops chips that carry an action', async () => {
+    await renderPod('pod_reserved_fields');
+
+    expect(chip('For water')).toHaveAttribute('aria-pressed', 'false');
+    expect(tileIds()).toHaveLength(4);
+    expect(within(screen.getByRole('group')).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Dressier',
+      'For water',
+    ]);
+  });
+
+  it('renders two agentic pods on a page, each with its own chips and result_id', async () => {
+    mockGetRecommendationPage.mockResolvedValue(fixture('page_two_agentic_pods'));
     const { container } = render(
-      <CioRecommendations apiKey={DEMO_API_KEY} podId='pdp_pod' agenticTypes={['intent_groups']} />,
+      <CioRecommendationsPage
+        apiKey={DEMO_API_KEY}
+        pageId='pdp_page'
+        parameters={{
+          podOverrides: {
+            pdp_alternatives: { numResults: 6, fmtOptions: { fields: ['id', 'price'] } },
+            pdp_trending: { numResults: 2 },
+          },
+        }}
+      />,
     );
-    await waitFor(() => expect(screen.getByText('Pair it')).toBeInTheDocument());
+    await screen.findByText('Finish the look');
 
-    fireEvent.click(screen.getByRole('button', { name: 'What to wear' }));
-    const deltaCard = container.querySelector('[data-cnstrc-item-id="p3"]');
-
-    expect(deltaCard?.closest('[data-cnstrc-recommendations]')).toHaveAttribute(
-      'data-cnstrc-result-id',
-      'rid-1',
-    );
-  });
-
-  it('passes agentic state to render props', async () => {
-    const renderProps = jest.fn().mockReturnValue(<div>custom</div>);
-    render(
-      <CioRecommendations apiKey={DEMO_API_KEY} podId='pdp_pod' agenticTypes={['intent_groups']}>
-        {renderProps}
-      </CioRecommendations>,
-    );
-
-    await waitFor(() => expect(screen.getByText('custom')).toBeInTheDocument());
-    const props = renderProps.mock.calls.at(-1)[0];
-
-    expect(props.agentic.chips).toHaveLength(2);
-    expect(props.activeChipId).toBeNull();
-    expect(props.onChipClick).toBeInstanceOf(Function);
-  });
-
-  it('renders the classic pod when the response has no agentic block', async () => {
-    mockGetRecommendations.mockResolvedValue({
-      ...agenticResponse,
-      response: { ...agenticResponse.response, agentic: undefined },
+    expect(mockGetRecommendationPage).toHaveBeenCalledWith('pdp_page', {
+      fmtOptions: { agentic_types: ['intent_groups'] },
+      podOverrides: {
+        pdp_alternatives: {
+          numResults: 6,
+          fmtOptions: { fields: ['id', 'price'], agentic_types: ['intent_groups'] },
+        },
+        pdp_trending: { numResults: 2 },
+      },
     });
-    render(
-      <CioRecommendations apiKey={DEMO_API_KEY} podId='pdp_pod' agenticTypes={['intent_groups']} />,
-    );
 
-    await waitFor(() => expect(screen.getByText('You may also like')).toBeInTheDocument());
-    expect(screen.queryByRole('button')).toBeNull();
+    const pods = Array.from(container.querySelectorAll<HTMLElement>('[data-cnstrc-recommendations]'));
+    expect(pods.map((pod) => pod.getAttribute('data-cnstrc-result-id'))).toEqual([
+      '7a10aaaa-0000-4000-8000-000000000001',
+      '8d21bbbb-0000-4000-8000-000000000002',
+      '9e32cccc-0000-4000-8000-000000000003',
+    ]);
+
+    fireEvent.click(within(pods[2]).getByRole('button', { name: 'Care' }));
+    expect(screen.getByText('Keep the cork sealed.')).toBeInTheDocument();
+    expect(within(pods[1]).getByRole('button', { name: 'Dressier' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(pods[2]).toHaveAttribute('data-cnstrc-cta-id', 'c_care');
+    expect(pods[1]).not.toHaveAttribute('data-cnstrc-cta-id');
+  });
+
+  describe('client tracking', () => {
+    const pod = {
+      podId: 'pdp_alternatives',
+      resultId: '3f9c2a10-0000-4000-8000-000000000001',
+      section: 'Products',
+      seedItemIds: 'birkenstock-arizona',
+    };
+
+    it('sends one view without ctaId, then per chip selection a CTA click and a view with ctaId', async () => {
+      await renderPod('pod_served', { agenticTracking: 'client' });
+
+      expect(mockTracker.trackRecommendationView).toHaveBeenCalledTimes(1);
+      expect(mockTracker.trackRecommendationView.mock.calls[0][0]).toEqual({
+        ...pod,
+        url: 'http://localhost/',
+        numResultsViewed: 4,
+        resultCount: 4,
+        items: [
+          { itemId: 'birkenstock-boston', variationId: undefined },
+          { itemId: 'birkenstock-arizona-eva', variationId: undefined },
+          { itemId: 'birkenstock-gizeh', variationId: undefined },
+          { itemId: 'birkenstock-milano', variationId: undefined },
+        ],
+      });
+
+      fireEvent.click(chip('Dressier'));
+      expect(mockTracker.trackRecommendationCtaClick).toHaveBeenCalledWith({
+        ...pod,
+        ctaId: 'c_dressier',
+        ctaType: 'chip',
+      });
+      expect(mockTracker.trackRecommendationView).toHaveBeenCalledTimes(2);
+      expect(mockTracker.trackRecommendationView.mock.calls[1][0]).toMatchObject({
+        ...pod,
+        ctaId: 'c_dressier',
+        numResultsViewed: 2,
+        items: [
+          { itemId: 'birkenstock-madrid-bf', variationId: undefined },
+          { itemId: 'birkenstock-gizeh', variationId: undefined },
+        ],
+      });
+
+      // Clearing the chip sends no view: arm comparisons count views without ctaId
+      fireEvent.click(chip('Dressier'));
+      expect(mockTracker.trackRecommendationView).toHaveBeenCalledTimes(2);
+      expect(mockTracker.trackRecommendationCtaClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends clicks with ctaId and the position in the list shown', async () => {
+      await renderPod('pod_served', { agenticTracking: 'client' });
+
+      fireEvent.click(chip('Dressier'));
+      fireEvent.click(screen.getByRole('button', { name: 'Gizeh' }));
+      expect(mockTracker.trackRecommendationClick).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          ...pod,
+          itemId: 'birkenstock-gizeh',
+          strategyId: 'alternative_items',
+          resultPositionOnPage: 2,
+          numResultsPerPage: 2,
+          ctaId: 'c_dressier',
+        }),
+      );
+
+      fireEvent.click(chip('Dressier'));
+      fireEvent.click(screen.getByRole('button', { name: 'Gizeh' }));
+      expect(mockTracker.trackRecommendationClick).toHaveBeenLastCalledWith(
+        expect.objectContaining({ itemId: 'birkenstock-gizeh', resultPositionOnPage: 3, ctaId: undefined }),
+      );
+    });
+
+    it('sends nothing in beacon mode', async () => {
+      await renderPod('pod_served');
+
+      fireEvent.click(chip('Dressier'));
+      fireEvent.click(screen.getByRole('button', { name: 'Gizeh' }));
+      expect(mockTracker.trackRecommendationView).not.toHaveBeenCalled();
+      expect(mockTracker.trackRecommendationClick).not.toHaveBeenCalled();
+      expect(mockTracker.trackRecommendationCtaClick).not.toHaveBeenCalled();
+    });
   });
 });

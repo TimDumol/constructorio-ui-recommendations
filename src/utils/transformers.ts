@@ -15,6 +15,7 @@ import {
   AgenticChip,
   RecommendationPageData,
 } from '../types';
+import { RENDERED_AGENTIC_TYPES } from '../constants';
 
 export function transformPodData(podData: ApiPod): Pod {
   // Explicitly extract known properties to ensure correct mapping
@@ -115,36 +116,68 @@ export function transformResultItem(
 
 const isString = (value: unknown): value is string => typeof value === 'string';
 
-function transformAgenticChip(choice: any): AgenticChip | null {
-  if (!isString(choice?.id) || !isString(choice?.label) || !Array.isArray(choice?.item_ids)) {
+/**
+ * Chips this library can show. A chip with any `action` is dropped: v1 implements no action, and
+ * the RFC says a client doesn't render a chip whose `action.type` it doesn't know.
+ */
+function transformAgenticChip(chip: any, resolvableIds: Set<string>): AgenticChip | null {
+  if (!isString(chip?.id) || !isString(chip?.label) || !Array.isArray(chip?.item_ids)) {
     return null;
   }
 
-  return { id: choice.id, label: choice.label, itemIds: choice.item_ids.filter(isString) };
+  if (chip.action !== undefined) return null;
+
+  // Skip ids the client can't resolve; keep the first occurrence of a repeated id
+  const itemIds = [...new Set<string>(chip.item_ids.filter(isString))].filter((id) =>
+    resolvableIds.has(id),
+  );
+  if (!itemIds.length) return null;
+
+  return {
+    id: chip.id,
+    label: chip.label,
+    text: isString(chip.text) ? chip.text : undefined,
+    itemIds,
+  };
 }
 
+/**
+ * Reads `response.agentic`. Returns undefined, so the pod renders classic, when the block is
+ * missing, its `type` isn't one this library renders, or no chip survives.
+ * Reserved fields (`default_chip_id`, `chips[].action`) and unknown fields are ignored.
+ */
 export function transformAgentic(
   agentic: any,
+  results: Array<Item>,
   options: { itemFieldGetters?: Partial<ItemFieldGetters> } = {},
 ): Agentic | undefined {
-  if (!agentic || !isString(agentic.type)) return undefined;
+  if (!agentic || typeof agentic !== 'object' || !isString(agentic.type)) return undefined;
+  if (!RENDERED_AGENTIC_TYPES.includes(agentic.type)) return undefined;
 
-  const choices = agentic.follow_up_refinement?.choices;
-  const chips = (Array.isArray(choices) ? choices : [])
-    .map(transformAgenticChip)
-    .filter((chip): chip is AgenticChip => chip !== null);
-  if (!chips.length) return undefined;
-
-  const results = (Array.isArray(agentic.results) ? agentic.results : [])
+  const agenticResults: Array<Item> = (Array.isArray(agentic.results) ? agentic.results : [])
     .filter((result: any) => result?.data && isString(result.data.id))
     .map((result: ApiItem) => transformResultItem(result, options));
 
+  const resolvableIds = new Set([...results, ...agenticResults].map(({ id }) => id));
+  const chips = (Array.isArray(agentic.chips) ? agentic.chips : [])
+    .map((chip: any) => transformAgenticChip(chip, resolvableIds))
+    .filter((chip: AgenticChip | null): chip is AgenticChip => chip !== null);
+  if (!chips.length) return undefined;
+
+  const itemNotes: Record<string, string> = {};
+  (Array.isArray(agentic.item_notes) ? agentic.item_notes : []).forEach((note: any) => {
+    if (isString(note?.item_id) && isString(note?.text) && !(note.item_id in itemNotes)) {
+      itemNotes[note.item_id] = note.text;
+    }
+  });
+
   return {
-    type: agentic.type,
+    type: 'intent_groups',
     title: isString(agentic.title) ? agentic.title : undefined,
-    message: isString(agentic.message) ? agentic.message : undefined,
+    text: isString(agentic.text) ? agentic.text : undefined,
     chips,
-    results,
+    itemNotes,
+    results: agenticResults,
   };
 }
 
@@ -156,16 +189,18 @@ export function transformRecommendationResponse(
 
   if (!response || !request) return null;
 
+  const results = (response.results as ApiItem[]).map((result) =>
+    transformResultItem(result, options),
+  );
+
   return {
     resultId,
     request,
     response: {
-      results: (response.results as ApiItem[]).map((result) =>
-        transformResultItem(result, options),
-      ),
+      results,
       totalNumResults: response.total_num_results,
       pod: response.pod && transformPodData(response.pod),
-      agentic: transformAgentic(response.agentic, options),
+      agentic: transformAgentic(response.agentic, results, options),
     },
     rawApiResponse: res,
   } as RecommendationsData; // Type override due to partials in client-js

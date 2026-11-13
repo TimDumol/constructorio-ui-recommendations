@@ -12,6 +12,7 @@ import useCioClient from '../../hooks/useCioClient';
 import useRecommendationPageResults from '../../hooks/useRecommendationPageResults';
 import { UseRecommendationsResultsReturnFailure } from '../../hooks/useRecommendationResults';
 import {
+  AgenticTrackingMode,
   Callbacks,
   CioClientOptions,
   ItemFieldGetters,
@@ -35,6 +36,8 @@ export interface CioRecommendationsPageProps
   itemFieldGetters?: Partial<ItemFieldGetters>;
   /** Applied to every pod on the page */
   callbacks?: Callbacks;
+  /** See `CioRecommendations`. Applied to every pod on the page */
+  agenticTracking?: AgenticTrackingMode;
 }
 
 /**
@@ -58,6 +61,7 @@ export default function CioRecommendationsPage(props: CioRecommendationsPageProp
     itemFieldGetters: customItemFieldGetters,
     callbacks,
     componentOverrides,
+    agenticTracking,
   } = props;
 
   const [cioClientOptions] = useState(customCioClientOptions);
@@ -100,7 +104,8 @@ export default function CioRecommendationsPage(props: CioRecommendationsPageProp
             podId={pod.response.pod.id}
             podSubheader={podSubheaders?.[pod.response.pod.id]}
             itemFieldGetters={customItemFieldGetters}
-            callbacks={callbacks}>
+            callbacks={callbacks}
+            agenticTracking={agenticTracking}>
             <CioRecommendationsResults data={pod} componentOverrides={componentOverrides} />
           </CioRecommendationsProvider>
         ))}

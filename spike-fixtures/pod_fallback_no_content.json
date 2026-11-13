@@ -1,0 +1,83 @@
+{
+  "request": {
+    "num_results": 4,
+    "item_id": "birkenstock-arizona",
+    "pod_id": "pdp_alternatives",
+    "filters": {},
+    "fmt_options": {
+      "agentic_types": [
+        "intent_groups"
+      ]
+    }
+  },
+  "response": {
+    "pod": {
+      "id": "pdp_alternatives",
+      "display_name": "You may also like"
+    },
+    "results": [
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "birkenstock-boston",
+          "url": "https://shop.example.com/p/birkenstock-boston",
+          "image_url": "https://cdn.example.com/img/birkenstock-boston.jpg",
+          "price": 99.0
+        },
+        "value": "Boston",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "alternative_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "birkenstock-arizona-eva",
+          "url": "https://shop.example.com/p/birkenstock-arizona-eva",
+          "image_url": "https://cdn.example.com/img/birkenstock-arizona-eva.jpg",
+          "price": 99.0
+        },
+        "value": "Arizona EVA",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "alternative_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "birkenstock-gizeh",
+          "url": "https://shop.example.com/p/birkenstock-gizeh",
+          "image_url": "https://cdn.example.com/img/birkenstock-gizeh.jpg",
+          "price": 99.0
+        },
+        "value": "Gizeh",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "alternative_items"
+        }
+      },
+      {
+        "matched_terms": [],
+        "data": {
+          "id": "birkenstock-milano",
+          "url": "https://shop.example.com/p/birkenstock-milano",
+          "image_url": "https://cdn.example.com/img/birkenstock-milano.jpg",
+          "price": 99.0
+        },
+        "value": "Milano",
+        "is_slotted": false,
+        "labels": {},
+        "strategy": {
+          "id": "alternative_items"
+        }
+      }
+    ],
+    "total_num_results": 4
+  },
+  "result_id": "3f9c2a10-0000-4000-8000-000000000001"
+}

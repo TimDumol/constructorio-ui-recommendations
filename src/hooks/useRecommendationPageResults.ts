@@ -8,6 +8,7 @@ import {
   RequestStatus,
 } from '../types';
 import { transformRecommendationPageResponse } from '../utils/transformers';
+import { withPageAgenticOptIn } from '../utils/agentic';
 
 export const MISSING_PAGE_METHOD_MESSAGE =
   'CioRecommendationsPage requires a version of @constructor-io/constructorio-client-javascript that provides recommendations.getRecommendationPage.';
@@ -89,7 +90,7 @@ export default function useRecommendationPageResults(
     setStatus(RequestStatus.FETCHING);
 
     getRecommendationPage
-      .call(cioClient.recommendations, pageId, parameters)
+      .call(cioClient.recommendations, pageId, withPageAgenticOptIn(parameters))
       .then((response) => {
         if (isStale()) return;
         setData(

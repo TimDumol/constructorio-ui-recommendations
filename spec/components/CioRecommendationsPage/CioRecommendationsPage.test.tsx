@@ -95,7 +95,10 @@ describe('CioRecommendationsPage', () => {
       expect(screen.getByText('Similar Items')).toBeInTheDocument();
     });
     expect(mockGetRecommendationPage).toHaveBeenCalledTimes(1);
-    expect(mockGetRecommendationPage).toHaveBeenCalledWith('pdp_b2c', parameters);
+    expect(mockGetRecommendationPage).toHaveBeenCalledWith('pdp_b2c', {
+      ...parameters,
+      fmtOptions: { agentic_types: ['intent_groups'] },
+    });
     expect(mockGetRecommendations).not.toHaveBeenCalled();
   });
 

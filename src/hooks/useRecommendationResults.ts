@@ -6,6 +6,7 @@ import ConstructorIOClient, {
 import { ApiRecommendationsResponse, RecommendationsData, RequestStatus } from '../types';
 import { useCioRecommendationContext } from './useCioRecommendationContext';
 import { transformRecommendationResponse } from '../utils/transformers';
+import { withAgenticOptIn } from '../utils/agentic';
 
 export interface UseRecommendationResultsProps {
   /**
@@ -74,15 +75,11 @@ async function fetchRecommendationResults(
   cioClient: ConstructorIOClient,
   podId: string,
   parameters?: RecommendationsParameters,
-  agenticTypes?: Array<string>,
 ) {
-  const params = agenticTypes?.length
-    ? {
-        ...parameters,
-        fmtOptions: { ...parameters?.fmtOptions, agentic_types: agenticTypes },
-      }
-    : parameters;
-  const response = await cioClient.recommendations.getRecommendations(podId, params);
+  const response = await cioClient.recommendations.getRecommendations(
+    podId,
+    withAgenticOptIn(parameters),
+  );
 
   return response;
 }
@@ -107,9 +104,7 @@ export default function useRecommendationResults(
 ): UseRecommendationResultsReturn {
   const { initialRecommendationResponse } = props;
   const context = useCioRecommendationContext();
-  const { cioClient, podId, parameters, itemFieldGetters, agenticTypes } = context;
-  // Keyed by value so an inline array does not refetch on every render
-  const agenticKey = agenticTypes?.join(',') ?? '';
+  const { cioClient, podId, parameters, itemFieldGetters } = context;
 
   // Throw error when cioClient is not provided in client environment
   if (!cioClient && typeof window !== 'undefined') {
@@ -130,12 +125,7 @@ export default function useRecommendationResults(
     if (!cioClient) return;
     setStatus(RequestStatus.FETCHING);
 
-    fetchRecommendationResults(
-      cioClient,
-      podId,
-      parameters,
-      agenticKey ? agenticKey.split(',') : [],
-    )
+    fetchRecommendationResults(cioClient, podId, parameters)
       .then((response) => {
         setRecommendationResults(transformRecommendationResponse(response, { itemFieldGetters }));
         setStatus(RequestStatus.SUCCESS);
@@ -146,7 +136,7 @@ export default function useRecommendationResults(
         setStatus(RequestStatus.ERROR);
         setMessage(error.message);
       });
-  }, [cioClient, podId, parameters, itemFieldGetters, agenticKey]);
+  }, [cioClient, podId, parameters, itemFieldGetters]);
 
   useEffect(fetchResult, [fetchResult]);
 

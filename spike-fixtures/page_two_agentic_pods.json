@@ -1,0 +1,257 @@
+{
+  "request": {
+    "page_id": "pdp_page",
+    "item_id": "birkenstock-arizona",
+    "fmt_options": {
+      "agentic_types": [
+        "intent_groups"
+      ]
+    }
+  },
+  "response": {
+    "page_id": "pdp_page",
+    "display_name": "PDP page",
+    "page_type": "pdp",
+    "pods": [
+      {
+        "pod_id": "pdp_trending",
+        "result_id": "7a10aaaa-0000-4000-8000-000000000001",
+        "request": {
+          "num_results": 4,
+          "item_id": "birkenstock-arizona",
+          "pod_id": "pdp_trending",
+          "filters": {},
+          "fmt_options": {
+            "agentic_types": [
+              "intent_groups"
+            ]
+          }
+        },
+        "response": {
+          "pod": {
+            "id": "pdp_trending",
+            "display_name": "Trending"
+          },
+          "results": [
+            {
+              "matched_terms": [],
+              "data": {
+                "id": "birkenstock-milano",
+                "url": "https://shop.example.com/p/birkenstock-milano",
+                "image_url": "https://cdn.example.com/img/birkenstock-milano.jpg",
+                "price": 99.0
+              },
+              "value": "Milano",
+              "is_slotted": false,
+              "labels": {},
+              "strategy": {
+                "id": "alternative_items"
+              }
+            }
+          ],
+          "total_num_results": 1
+        }
+      },
+      {
+        "pod_id": "pdp_alternatives",
+        "result_id": "8d21bbbb-0000-4000-8000-000000000002",
+        "request": {
+          "num_results": 4,
+          "item_id": "birkenstock-arizona",
+          "pod_id": "pdp_alternatives",
+          "filters": {},
+          "fmt_options": {
+            "agentic_types": [
+              "intent_groups"
+            ]
+          }
+        },
+        "response": {
+          "pod": {
+            "id": "pdp_alternatives",
+            "display_name": "You may also like"
+          },
+          "results": [
+            {
+              "matched_terms": [],
+              "data": {
+                "id": "birkenstock-boston",
+                "url": "https://shop.example.com/p/birkenstock-boston",
+                "image_url": "https://cdn.example.com/img/birkenstock-boston.jpg",
+                "price": 99.0
+              },
+              "value": "Boston",
+              "is_slotted": false,
+              "labels": {},
+              "strategy": {
+                "id": "alternative_items"
+              }
+            },
+            {
+              "matched_terms": [],
+              "data": {
+                "id": "birkenstock-arizona-eva",
+                "url": "https://shop.example.com/p/birkenstock-arizona-eva",
+                "image_url": "https://cdn.example.com/img/birkenstock-arizona-eva.jpg",
+                "price": 99.0
+              },
+              "value": "Arizona EVA",
+              "is_slotted": false,
+              "labels": {},
+              "strategy": {
+                "id": "alternative_items"
+              }
+            },
+            {
+              "matched_terms": [],
+              "data": {
+                "id": "birkenstock-gizeh",
+                "url": "https://shop.example.com/p/birkenstock-gizeh",
+                "image_url": "https://cdn.example.com/img/birkenstock-gizeh.jpg",
+                "price": 99.0
+              },
+              "value": "Gizeh",
+              "is_slotted": false,
+              "labels": {},
+              "strategy": {
+                "id": "alternative_items"
+              }
+            }
+          ],
+          "total_num_results": 3,
+          "agentic": {
+            "type": "intent_groups",
+            "title": "Other ways to go",
+            "text": "Same easy slip-on, different strengths.",
+            "chips": [
+              {
+                "id": "c_dressier",
+                "label": "Dressier",
+                "item_ids": [
+                  "birkenstock-madrid-bf",
+                  "birkenstock-gizeh"
+                ]
+              },
+              {
+                "id": "c_water",
+                "label": "For water",
+                "item_ids": [
+                  "birkenstock-arizona-eva",
+                  "birkenstock-boston"
+                ]
+              }
+            ],
+            "item_notes": [
+              {
+                "item_id": "birkenstock-arizona-eva",
+                "text": "Waterproof EVA with the same footbed."
+              }
+            ],
+            "results": [
+              {
+                "matched_terms": [],
+                "data": {
+                  "id": "birkenstock-madrid-bf",
+                  "url": "https://shop.example.com/p/birkenstock-madrid-bf",
+                  "image_url": "https://cdn.example.com/img/birkenstock-madrid-bf.jpg",
+                  "price": 99.0
+                },
+                "value": "Madrid",
+                "is_slotted": false,
+                "labels": {},
+                "strategy": {
+                  "id": "alternative_items"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "pod_id": "pdp_complements",
+        "result_id": "9e32cccc-0000-4000-8000-000000000003",
+        "request": {
+          "num_results": 4,
+          "item_id": "birkenstock-arizona",
+          "pod_id": "pdp_complements",
+          "filters": {},
+          "fmt_options": {
+            "agentic_types": [
+              "intent_groups"
+            ]
+          }
+        },
+        "response": {
+          "pod": {
+            "id": "pdp_complements",
+            "display_name": "Complete the look"
+          },
+          "results": [
+            {
+              "matched_terms": [],
+              "data": {
+                "id": "birkenstock-kyoto",
+                "url": "https://shop.example.com/p/birkenstock-kyoto",
+                "image_url": "https://cdn.example.com/img/birkenstock-kyoto.jpg",
+                "price": 99.0
+              },
+              "value": "Kyoto",
+              "is_slotted": false,
+              "labels": {},
+              "strategy": {
+                "id": "alternative_items"
+              }
+            },
+            {
+              "matched_terms": [],
+              "data": {
+                "id": "birkenstock-mayari",
+                "url": "https://shop.example.com/p/birkenstock-mayari",
+                "image_url": "https://cdn.example.com/img/birkenstock-mayari.jpg",
+                "price": 99.0
+              },
+              "value": "Mayari",
+              "is_slotted": false,
+              "labels": {},
+              "strategy": {
+                "id": "alternative_items"
+              }
+            }
+          ],
+          "total_num_results": 2,
+          "agentic": {
+            "type": "intent_groups",
+            "title": "Finish the look",
+            "text": "Pairs well with the Arizona.",
+            "chips": [
+              {
+                "id": "c_socks",
+                "label": "Socks",
+                "item_ids": [
+                  "birkenstock-kyoto",
+                  "birkenstock-mayari"
+                ]
+              },
+              {
+                "id": "c_care",
+                "label": "Care",
+                "text": "Keep the cork sealed.",
+                "item_ids": [
+                  "birkenstock-mayari",
+                  "birkenstock-kyoto"
+                ]
+              }
+            ],
+            "item_notes": [
+              {
+                "item_id": "birkenstock-kyoto",
+                "text": "Same footbed in a closed shoe."
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "result_id": "page0000-0000-4000-8000-000000000000"
+}
