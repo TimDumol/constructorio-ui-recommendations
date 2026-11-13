@@ -12,7 +12,18 @@ jest.mock('@constructor-io/constructorio-ui-components', () => {
 
   return {
     ...actual,
-    ProductCard: ({ product }: any) => <span className='mock-card'>{product.name}</span>,
+    // like the real card: it carries data-cnstrc-item-id and emits the product-card click
+    ProductCard: ({ product }: any) => (
+      <button
+        type='button'
+        className='mock-card'
+        data-cnstrc-item-id={product.id}
+        onClick={(e) =>
+          actual.dispatchCioEvent(actual.CIO_EVENTS.productCard.click, { product }, e.currentTarget)
+        }>
+        {product.name}
+      </button>
+    ),
     Carousel: ({ items }: any) => (
       <ul data-testid='mock-carousel'>
         {items.map((item: any) => (
@@ -41,7 +52,7 @@ jest.mock('@constructor-io/constructorio-client-javascript', () =>
 const slots = () =>
   Array.from(document.querySelectorAll('.cio-agentic-slot')).map((slot) => [
     slot.querySelector('.cio-agentic-slot-label')!.textContent,
-    slot.getAttribute('data-cnstrc-item-id'),
+    slot.querySelector('[data-cnstrc-item-id]')!.getAttribute('data-cnstrc-item-id'),
     !!slot.querySelector('.cio-agentic-owned'),
   ]);
 
@@ -156,6 +167,32 @@ describe('CioRecommendations agentic outfit (u5 extension)', () => {
       expect(p).not.toHaveProperty('podId');
       expect(p).not.toHaveProperty('resultId');
     });
+  });
+
+  it('sends a click in a look with the occasion as ctaId and the position in the look', async () => {
+    await renderOutfit();
+    fireEvent.click(screen.getByRole('button', { name: 'The Fall Look' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Brown suede loafers' }));
+
+    expect(mockTracker.trackRecommendationClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        itemId: 'nw-loafers',
+        ctaId: 'o_fall',
+        resultPositionOnPage: 3,
+        numResultsPerPage: 3,
+      }),
+    );
+  });
+
+  it('sends a click on the default look with the default occasion as ctaId', async () => {
+    await renderOutfit();
+
+    fireEvent.click(screen.getByRole('button', { name: 'White Oxford shirt' }));
+
+    expect(mockTracker.trackRecommendationClick).toHaveBeenCalledWith(
+      expect.objectContaining({ itemId: 'nw-oxford', ctaId: 'o_closet', resultPositionOnPage: 1 }),
+    );
   });
 
   it('a look keeps one tile per slot even when its ids repeat across looks', async () => {

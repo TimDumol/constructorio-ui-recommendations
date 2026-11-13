@@ -96,10 +96,11 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
     selected?.resultId === resultId
       ? agentic?.chips.find(({ id }) => id === selected.chipId)
       : undefined;
-  const selectedChipId = selectedChip?.id ?? null;
+  const outfit = agentic?.type === 'outfit' ? agentic : undefined;
+  // an outfit always shows a look: its default occasion until the shopper picks another
+  const selectedChipId = selectedChip?.id ?? outfit?.defaultChipId ?? null;
   const items = applyItemNotes(getChipItems(results, agentic, selectedChip), agentic);
 
-  const outfit = agentic?.type === 'outfit' ? agentic : undefined;
   const outfitTiles = outfit ? applyItemNotes([...results, ...outfit.results], outfit) : [];
   const { trackChipSelected, trackCta, trackAddLook } = useAgenticTracking({
     mode: agenticTracking,
@@ -151,7 +152,11 @@ export function CioRecommendationsResults(props: CioRecommendationsResultsProps)
             <AgenticOutfit
               agentic={outfit}
               tiles={outfitTiles}
-              onOccasion={(chipId, shown) => trackChipSelected(chipId, shown)}
+              chipId={selectedChipId!}
+              onOccasion={(chipId, shown) => {
+                setSelected({ resultId, chipId });
+                trackChipSelected(chipId, shown);
+              }}
               onSwap={(slotId) => trackCta(slotId, 'swap')}
               onAddLook={(look, toBuy) => trackAddLook(look.addId, toBuy)}
             />

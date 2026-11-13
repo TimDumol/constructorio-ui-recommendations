@@ -7,6 +7,8 @@ export interface AgenticOutfitProps {
   agentic: AgenticOutfitBlock;
   /** `results` then `agentic.results`, so every slot id resolves */
   tiles: Array<Item>;
+  /** The occasion shown; owned by the pod so clicks in the look carry it as ctaId */
+  chipId: string;
   /** Occasion selected: a chip, never cleared (an outfit always shows a look) */
   onOccasion: (chipId: string, shown: Array<Item>) => void;
   onSwap: (slotId: string, shown: Item) => void;
@@ -32,8 +34,7 @@ export function lookItems(
  * closet" marker, and "add the look". The seed item isn't a slot: it is the page's own product.
  */
 export default function AgenticOutfit(props: AgenticOutfitProps) {
-  const { agentic, tiles, onOccasion, onSwap, onAddLook } = props;
-  const [chipId, setChipId] = useState(agentic.defaultChipId);
+  const { agentic, tiles, chipId, onOccasion, onSwap, onAddLook } = props;
   const [swaps, setSwaps] = useState<Record<string, number>>({});
   const look = agentic.looks.find((candidate) => candidate.chipId === chipId)!;
   const items = lookItems(look, tiles, swaps);
@@ -48,7 +49,6 @@ export default function AgenticOutfit(props: AgenticOutfitProps) {
         onChipClick={(id) => {
           if (id === chipId) return;
           const next = agentic.looks.find((candidate) => candidate.chipId === id)!;
-          setChipId(id);
           onOccasion(id, lookItems(next, tiles, swaps));
         }}
       />
@@ -57,7 +57,8 @@ export default function AgenticOutfit(props: AgenticOutfitProps) {
           const item = items[index];
 
           return (
-            <li key={slot.id} className='cio-agentic-slot' data-cnstrc-item-id={item.id}>
+            // the card sets data-cnstrc-item-id itself; repeating it here would double positions
+            <li key={slot.id} className='cio-agentic-slot'>
               <span className='cio-agentic-slot-label'>{slot.label}</span>
               {owned.has(item.id) && <span className='cio-agentic-owned'>In your closet</span>}
               <ProductCard product={item} />
